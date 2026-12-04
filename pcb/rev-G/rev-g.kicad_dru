@@ -15,3 +15,9 @@
 (rule "L-N/L-I creepage 2.5 mm (S14)"
   (constraint creepage (min 2.5mm))
   (condition "(A.hasNetclass('Mains') && (B.NetName == 'N' || B.NetName == 'I')) || (B.hasNetclass('Mains') && (A.NetName == 'N' || A.NetName == 'I'))"))
+# D. Fine-pitch QFN lands (r15, Otto item 5): TI's own lands put 0.24 pads at 0.5 pitch = 0.26 mm gaps (U6 RGT0016C,
+# SLUS810N p.53; U8 BQB0016A, SCES898C p.34), under the 0.3 default netclass. Pad-to-pad inside the SAME part only:
+# 0.20 mm (fab minimum not known: no fab chosen; confirm >= its figure, typical 2-layer service quotes 0.1-0.15).
+(rule "QFN pad-to-pad inside U6 / U8 0.20 mm (TI land 0.26)"
+  (constraint clearance (min 0.2mm))
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && ((A.memberOfFootprint('U6') && B.memberOfFootprint('U6')) || (A.memberOfFootprint('U8') && B.memberOfFootprint('U8')))"))

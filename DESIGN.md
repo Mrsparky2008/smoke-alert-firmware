@@ -108,7 +108,7 @@ Findings:
 - With a lost neutral the whole I/N pair sits at **240V to earth**, backfed through any load (including the alarm's own supply).
 - **Emerald hybrid, blackout (A + N off, battery only), TEST: I–N 3.2V.** The interconnect works normally on battery.
 - **Emerald hybrid, lost neutral (Active still present), TEST: I–N 1.4V. Too weak to drive the relay or a self-powered input.** The floating neutral drags the alarm's internal reference through its own supply.
-- **Coverage decision:** the self-powered input covers normal and blackout. A lost neutral is covered by (1) the "mains lost" alert, with the unit powered from the same circuit as the smoke alarms, and (2) the microphone backup. No powered comparator needed.
+- **Coverage decision:** the self-powered input covers normal and blackout. A lost neutral is covered by (1) the "mains lost" alert, with the unit powered from the same circuit as the smoke alarms, and (2) the microphone backup. No powered comparator needed. **Superseded 4 Dec 2026: the microphone is removed from rev G, so an alarm during a lost neutral is NOT detected; see 8h.**
 - Still to check: do linked alarms respond at 1.4V in a lost neutral (sheet row 12)? Does a 9V-backup alarm behave differently?
 - **Design rule:** anything connected to I/N is a 240V circuit relative to earth. Isolate it (relay or opto with ~6mm clearance), and never connect earthed or USB equipment to the I/N side. To confirm: repeat the no-lamp N–E reading with a LoZ meter.
 
@@ -121,7 +121,7 @@ Superseded: the 1000V depletion-MOSFET version. It needs 2–4V of headroom and 
 - Q1 emitter → R2 220Ω → AQY212EH pin 1 (LED +). Q2 (BC547): base on Q1 emitter, emitter on the pin-1 side of R2.
 - AQY212EH pin 2 (LED −) → N. 1N4148: cathode to pin 1, anode to pin 2.
 - Output (dry contact, no polarity, 60V/0.5A): pin 3 → GPIO32 (10k pull-up to 3V3), pin 4 → GND.
-- No power supply needed: the interconnect powers it in normal operation and in a blackout (Emerald 3.2V, Brooks 9V measured). A lost neutral (Emerald 1.4V) won't trigger it; that case is covered by the mains-lost alert and the mic.
+- No power supply needed: the interconnect powers it in normal operation and in a blackout (Emerald 3.2V, Brooks 9V measured). A lost neutral (Emerald 1.4V) won't trigger it; that case was covered by the mains-lost alert and the mic (mic removed from rev G 4 Dec 2026: open, see 8h).
 - NC contact: don't put a second PhotoMOS LED in series. It adds ~1.2V and fails at Emerald's 3.2V. If a panel needs NC, swap to an AQY412 (normally closed) in place of the AQY212, or generate it from the LILYGO output side.
 
 **Bench build, 7 Nov 2026 (Steven):** breadboard version with the 4N25 (ZD1928) in place of the AQY212EH, 1N4004 guard, BC548s, on 3.3V from the PB8819 module. Output (pin 5, 10k pull-up to 3.3V) read **0.118V with the input powered and 3.3V with it removed**. 5V input: 0.136V (output side was also on 5V for that reading). 12V input (plug pack straight onto I/N): 0.106V. The limiter and opto work as designed across 3.3–12V. Next: GPIO32 on the board.
@@ -296,7 +296,7 @@ The unit now reports over 4G data with no SMS (`USE_MQTT 1`, `SMS_ALERTS 0`), wh
 
 Layout: about 6mm clearance between the I/N side and the ELV side, bridged only by the opto. This interface connects to I/N, so it falls under electrical safety (see 8a). The sealed relay modules (PSA LIFSAIR, Clipsal 756, brand relay bases) avoid that.
 
-## 8c. Sound detection (firmware `mic.h`)
+## 8c. Sound detection (firmware `mic.h`): prototype only, removed from rev G (Steven, 4 Dec 2026)
 
 INMP441 I2S microphone: SCK GPIO18, WS GPIO19, SD GPIO23, L/R → GND. The firmware detects the temporal-3 pattern (3–3.6kHz horn, three ~0.5s beeps, ~1.5s pause) and needs two cycles before it alerts. It clears after 15s with no horn. Alerts say whether the alarm was detected by relay, sound, or both. `USE_MIC 0` disables it. Thresholds still need tuning on the bench.
 
@@ -328,7 +328,7 @@ texts could only be a second path to the cloud.
 **Next phase:** one small SMD board for the HPM405 junction box: 240 V supply, alarm input (opto), remote test
 output (AQY212EH), antennas, mounting, rating, and whether a spare relay output is wanted.
 
-## 8g. Rev G (ESP32-S3) pin map and firmware port plan (mason, 4 Dec 2026, round 14)
+## 8g. Rev G (ESP32-S3) pin map and firmware port plan (mason, 4 Dec 2026, round 15)
 
 Rev G uses the **ESP32-S3-WROOM-1U-N8**, not the old ESP32 of the bench board: GPIO 23, 25, 26, 27, 32, 35 (as ADC)
 and 39 (as ADC) either don't exist on the S3 module or aren't analogue there. Source for every pin: Espressif
@@ -337,43 +337,48 @@ Table 3-1 p.11-12, strapping pins Table 4-1 p.13, EN RC and decoupling Fig 9-1 p
 Rules: ADC only on ADC1 (IO1-IO10); no strapping pins (IO0/3/45/46) except IO0 for programming; IO19/20 (USB)
 unused; IO35-37 unused (octal PSRAM on R8 modules). The table is printed from `S3_PINS` in `pcb/rev-G/build.py`
 (`build.py --pinmap`), and every net in it is on the board.
+**Round 15 (4 Dec 2026):** the microphone is removed from rev G completely (Steven): no footprint, IO11-13 free.
+New pins: IO2 `CHG_STAT` (charger /CHG), IO8 `PGOOD_STAT` (charger /PGOOD), IO18 `MDM_PWR_EN` (modem supply enable).
 
 | Module pin | GPIO | Net | Function |
 |---|---|---|---|
 | 1 | GND | `GND` | ground |
 | 2 | 3V3 | `3V3` | supply from U7 TLV75733P |
 | 3 | EN | `ESP_EN` | chip enable: R15 10k to 3V3 + C12 1 uF to GND (Fig 9-1); J6 pin 5 pulls it low to reset |
-| 4 | IO4 | `UART1_TX_3V3` | modem UART TX -> level shifter -> U4.10 RXD (1.8 V) |
-| 5 | IO5 | `UART1_RX_3V3` | modem UART RX <- level shifter <- U4.9 TXD (1.8 V) |
-| 6 | IO6 | `MDM_DTR_3V3` | modem DTR -> level shifter -> U4.3 (LOW = keep awake, as the prototype) |
-| 7 | IO7 | `MDM_STATUS_3V3` | modem STATUS in <- level shifter <- U4.66 (HIGH = powered up, Table 10 p.30) |
-| 8 | IO15 | `MDM_PWRKEY_CTL` | modem PWRKEY: HIGH turns on an NPN that pulls U4.1 low (VBAT domain, p.18/p.29) |
-| 9 | IO16 | `MDM_RESET_CTL` | modem RESET: HIGH turns on an NPN that pulls U4.16 low (VBAT domain, p.18) |
+| 4 | IO4 | `UART1_TX_3V3` | modem UART TX -> U8 A1 -> B1 -> U4.10 RXD (1.8 V) |
+| 5 | IO5 | `UART1_RX_3V3` | modem UART RX <- U8 A3 <- B3 <- U4.9 TXD (1.8 V) |
+| 6 | IO6 | `MDM_DTR_3V3` | modem DTR -> U8 A2 -> B2 -> U4.3 (LOW = keep awake, as the prototype) |
+| 7 | IO7 | `MDM_STATUS_3V3` | modem STATUS in <- U8 A4 <- B4 <- U4.66 (HIGH = powered up, Table 10 p.30) |
+| 8 | IO15 | `MDM_PWRKEY_CTL` | modem PWRKEY: HIGH turns on Q5 MMBT3904 (R20 4.7k base, R21 47k B-E) that pulls U4.1 low (p.18/p.29 Fig 10) |
+| 9 | IO16 | `MDM_RESET_CTL` | modem RESET: HIGH turns on Q6 MMBT3904 (R22 4.7k base, R23 47k B-E) that pulls U4.16 low (p.18, Fig 13 p.32) |
 | 10 | IO17 | `ALARM_IN` | alarm opto U1.5, R3 10k pull-up to 3V3, LOW = alarm |
+| 11 | IO18 | `MDM_PWR_EN` | modem supply enable: HIGH = U9 (modem VBAT regulator, part TBC) on; R27 100k pull-up so the modem is powered by default (SIMCom V1.03 p.27-28: MCU-controlled VBAT cut, r15) |
+| 12 | IO8 | `PGOOD_STAT` | U6 /PGOOD (open drain, LOW = valid input), R25 100k to 3V3 (SLUS810N p.8, r15) |
 | 17 | IO9 | `BATT_SENSE` | battery ADC1_CH8: VBAT -> R8 100k -> IO9 -> R10 100k -> GND (x2, as the prototype) |
 | 18 | IO10 | `MAINS_SENSE` | mains ADC1_CH9: 5V_IN -> R6 10k -> IO10 -> R7 10k -> GND (as rev F / opto board) |
-| 19 | IO11 | `MIC_BCLK` | RESERVED I2S mic SCK (mic not on rev G: Steven to decide keep/drop) |
-| 20 | IO12 | `MIC_WS` | RESERVED I2S mic WS |
-| 21 | IO13 | `MIC_SD` | RESERVED I2S mic SD |
 | 22 | IO14 | `BTN_SETUP` | SW1 to GND, internal pull-up; short press = restart, hold 5 s = Wi-Fi setup (firmware) |
 | 23 | IO21 | `IO21` | TEST_EN: R14 100R -> Q3 gate, R13 100k pull-down (kept from r9) |
 | 27 | IO0 | `IO0_BOOT` | strapping: programming only, J6 pin 6 (internal weak pull-up = SPI boot, Table 4-1) |
 | 35 | IO42 | `LED_STATUS` | D5 STATUS LED anode, D5 cathode -> R12 -> GND |
 | 36 | RXD0 | `U0RXD` | programming UART0 RX (GPIO44), J6 pin 4 |
 | 37 | TXD0 | `U0TXD` | programming UART0 TX (GPIO43), J6 pin 3 |
+| 38 | IO2 | `CHG_STAT` | U6 /CHG (open drain, LOW = charging, 2 Hz = safety-timer fault), R24 100k to 3V3 (SLUS810N p.8, Table 9-2 p.28, r15) |
 | 39 | IO1 | `TAMPER` | RESERVED tamper switch SW2 (DNP), R16 10k pull-up + C13 100 nF (DNP) |
 | 40 | GND | `GND` | ground |
 | 41 | EPAD | `GND` | ground (exposed pad) |
-Unused: 11 IO18, 12 IO8, 24 IO47, 25 IO48, 31 IO38, 32-34 IO39-41 (JTAG pads, free while JTAG is on USB), 38 IO2 (ADC1_CH1, spare); not used on purpose: 13/14 IO19/20 (USB), 15 IO3, 16 IO46, 26 IO45 (strapping, left at their internal defaults), 28-30 IO35-37 (octal PSRAM on R8 modules)
+Unused: 19-21 IO11-13 (freed r15: microphone removed, Steven 4 Dec 2026), 24 IO47, 25 IO48, 31 IO38, 32-34 IO39-41 (JTAG pads, free while JTAG is on USB); not used on purpose: 13/14 IO19/20 (USB), 15 IO3, 16 IO46, 26 IO45 (strapping, left at their internal defaults), 28-30 IO35-37 (octal PSRAM on R8 modules)
 
 **Modem side (A7670SA, SIMCom Hardware Design V1.03 Table 3 p.15, Table 7 p.18-22):** U4.9 TXD, U4.10 RXD, U4.3 DTR
 and U4.66 STATUS are **1.8 V** (p.19, p.22); the S3 needs 2.48 V for a HIGH (Table 6-3), so they go through a
-**level shifter**. U4.1 PWRKEY and U4.16 RESET are VBAT-domain inputs with 50 k pull-ups: each is pulled low by an
-**NPN** driven from the S3 (p.18, p.29; SIMCom recommends MMBT3904, p.33). U4.15 VDD_1V8 is the shifter's 1.8 V
-reference. **None of these interface parts is placed yet** (parts via Remy): on the board the 3V3-side nets
-(`UART1_TX_3V3`, `MDM_STATUS_3V3`, `MDM_PWRKEY_CTL` ...) and the modem-side nets (`MDM_RXD_1V8`, `MDM_PWRKEY` ...)
-end at their own pins. Also not placed: U7's 1 uF in/out capacitors, U5's 22 uF + 0.1 uF, the SIM (J5) wiring, the
-SIMCom test points (USB_BOOT, UART_LOG_TX, USB VBUS/DP/DM, p.22 note) and SIMCom's MCU-controlled VBAT cut.
+**level shifter**: U8 SN74AXC4T774BQBR (r15, Remy parts section 9b), A port 3V3, B port U4.15 VDD_1V8, OE to GND,
+DIR1/2 high (TX, DTR A->B), DIR3/4 low (RX, STATUS B->A), 0.1 uF on each supply (TI SCES898C p.25); both ports go
+high-Z if either supply is below 100 mV (p.1), so the S3 cannot back-feed a switched-off modem (pin abs max 2.0 V).
+U4.1 PWRKEY and U4.16 RESET are VBAT-domain inputs with 50 k pull-ups: each is pulled low by an **NPN**, Q5 / Q6
+MMBT3904 with 4.7k base and 47k base-emitter (SIMCom Fig 10 p.29, Fig 13 p.32). **Modem supply (r15):** U4.55-57
+are on `MDM_VBAT`, from U9 (3.8 V, >= 2 A peak regulator from VSYS, enable = IO18; part TBC, placeholder), no longer
+on the cell: a load on the BQ24079 BAT pin is counted as charge current and stops termination (SLUS810N p.25, p.28).
+Still not placed: the SIM (J5) wiring, the SIMCom test points (USB_BOOT, UART_LOG_TX, USB VBUS/DP/DM, p.22 note), the
+TVS on VBAT (p.27) and on PWRKEY/RESET (Fig 10/13; no part named, bench item in RELEASE.md).
 
 **Firmware port plan (rev G only).** The prototype MS0004 keeps its current firmware and can't be reflashed; nothing
 below is changed in `SmokeAlert/` yet. For the rev G build:
@@ -385,7 +390,7 @@ below is changed in `SmokeAlert/` yet. For the rev G build:
 | `:99` `MODEM_RX_PIN 27` | 27 | **5** (`UART1_RX_3V3`) | through the level shifter |
 | `:100` `MODEM_DTR_PIN 25` | 25 | **6** (`MDM_DTR_3V3`) | LOW = awake (:217) holds if the shifter does not invert |
 | `:101` `BOARD_PWRKEY_PIN 4` | 4 | **15** (`MDM_PWRKEY_CTL`) | HIGH = key pressed (NPN). Rest LOW. Press 50 ms typ to turn on (Table 10 p.30); check :219-222 timing against p.29-30 |
-| `:102` `BOARD_POWERON_PIN 12` | 12 | **none** | LILYGO-only modem supply enable; rev G has no modem power switch yet (open). Remove :208-209 |
+| `:102` `BOARD_POWERON_PIN 12` | 12 | **18** (`MDM_PWR_EN`) | HIGH = modem supply (U9) on; R27 100k pull-up keeps it on through reset. Cut it only to recover a modem that will not shut down normally (SIMCom V1.03 p.28) |
 | `:103` `MODEM_RESET_PIN 5`, `:104` `MODEM_RESET_LEVEL HIGH` | 5 | **16** (`MDM_RESET_CTL`), level HIGH | NPN pulls RESET low; never assert RESET and PWRKEY together (p.30 note) |
 | `:105` `BOARD_BAT_ADC_PIN 35` | 35 | **9** (`BATT_SENSE`) | same x2 divider (R8/R10 100k), :495 unchanged |
 | `:107` `ALARM_PIN 32` | 32 | **17** (`ALARM_IN`) | R3 10k external pull-up; `INPUT_PULLUP` :768 harmless |
@@ -396,7 +401,84 @@ below is changed in `SmokeAlert/` yet. For the rev G build:
 | new | | `LED_STATUS` **42** output | blink codes (D5) |
 | new | | `BTN_SETUP` **14** `INPUT_PULLUP` | press = restart, hold 5 s = Wi-Fi setup (was the IO0 / SMS `WIFISETUP` route) |
 | new | | `TAMPER` **1** | only if SW2 is fitted (DNP now) |
-| `mic.h:18-20` `MIC_BCLK_PIN 18`, `MIC_WS_PIN 19`, `MIC_SD_PIN 23` | 18/19/23 | **11 / 12 / 13** | only if the mic is kept (no mic footprint on rev G; 19 is USB D- on the S3) |
+| `mic.h`, `USE_MIC` | 18/19/23 | **removed** | no microphone on rev G (Steven, 4 Dec 2026): build with `USE_MIC 0` / drop `mic.h`; alerts no longer say "sound" |
+| new | | `CHG_STAT` **2** input | LOW = charging, 2 Hz blink = charger safety-timer fault (SLUS810N Table 9-2 p.28): report it |
+| new | | `PGOOD_STAT` **8** input | LOW = charger sees a valid input (second mains-present signal beside IO10) |
+
+## 8h. Lost neutral: alarm detection and telling it from a blackout (mason, 4 Dec 2026, round 15; analysis only)
+
+Why it is open now: during a lost N the Emerald's interconnect reads only **1.4 V I-N** (8a), below the opto input's
+~2.5 V working range (8b), and the microphone that covered it is gone from rev G. No earth reference may be used
+(Steven: many alarm circuits have no earth at the alarm). Nothing below is on the board yet.
+
+**What the physics allows (no earth).** With the supply N open, every load on the circuit (alarms, lamps, our own
+PS2) ties the house-side N to A, and no current flows, so N rises to A: **A-N ≈ 0 and both sit at 240 V to earth**
+(8a: "neutral removed, lamp on: N-E 240 V"). That supports Steven's hypothesis ("N becomes live"). But anything
+galvanic on our mains side can only measure **between** A, N and I; with no earth there is no third reference, and
+A-N ≈ 0 is exactly what a blackout looks like too (A and N both 0 V). So a resistor-into-opto from A or from N has
+nowhere to return except the other conductor: it measures A-N again. **A and N cannot be sensed separately by any
+galvanic path.** The only reference left is the surroundings, through stray capacitance: the volt-stick principle.
+
+**(a) Field pickup ("is the mains side live?").** A copper plate on the LV side, read by a high-impedance input
+(tens of MΩ, clamp diodes, 50 Hz filter in firmware). Our LV side floats (battery-backed, plastic box) and couples to
+the mains side through the barrier parts (PS2, PS1, U1) and to the room through its own stray capacitance, so the
+plate sees a 50 Hz signal whose size depends on how far the whole mains side is from the room's potential:
+healthy = A live, N ≈ 0 (some signal); **lost N = A and N both live (about twice the healthy signal)**; blackout or
+a tripped circuit = both dead (none). Combined with PS2 (A-N present or not), one plate gives the truth table:
+PS2 up = healthy; PS2 down + plate signal = lost N; PS2 down + no signal = blackout / tripped. Separate A and N plates
+add nothing: when A-N ≈ 0 the two are at the same potential. Cost: a plate (~50-100 mm²) plus 3-5 small parts and
+one input; no mains-side parts. Isolation: the plate is LV copper, so it keeps the same barrier rules as all LV
+copper (>= 3.0 mm clearance / 8.0 mm creepage to mains copper, check_creepage); it adds well under 1 pF towards the
+mains side; reinforced isolation is unchanged. **Risks (why it needs a bench test before any layout):** the reading
+depends on the installation (earthed metal, foil sarking, cable runs near the box); a de-energised circuit whose A
+AND N are both open (2-pole RCD trip) floats and picks up "ghost" voltage capacitively from live cables in the same
+run, which can look like a lost N; an A-only breaker trip does not (N stays on the neutral bar and the loads hold A
+to it). Mitigation to try: compare with the unit's own healthy-state reading (learned per installation), and a
+threshold well above the ghost level. The modem's RF and the ESP32's Wi-Fi must be filtered out of the input.
+
+**(b) Waveform in the last ~500 ms.** We cannot see the mains waveform: PS2's output (5V_IN, IO10) is DC and holds up
+for its hold-up time. A single-circuit N break collapses A-N within a cycle, like a breaker trip, and a supply-side
+N break on a multi-phase street can show over- or under-voltage first, which a DC sense cannot resolve. Not
+recommended (new mains-side sensing across the barrier for an unreliable signature).
+
+**(c) What we already have.** PS2 dropping (IO10 and now /PGOOD on IO8) says "A-N lost": the same for a lost N and a
+blackout. The opto (IO17) sees I-N, which stays near 0 when quiet in both. Neither tells them apart.
+
+**Alarm detection during a lost N (lower-threshold isolated input).** The difficulty is margin, not just the
+threshold: 8a lists a lost-N "quiet" I-N of ~1 V (alarm only, value to re-confirm) against 1.4 V in alarm, so a
+simple lower threshold would sit 0.4 V from a false alarm. And at 1.4 V the input cannot power itself (an opto LED
+needs about 1.0-1.2 V plus limiter headroom), and it must not load the interconnect (unknown source impedance in a
+lost N; a milliamp could stop linked alarms sounding). That points to a **powered, high-impedance (>= 1 MΩ), DC-
+filtered comparator on the mains side**, with its output across the barrier through the opto, powered from the LV
+side through a reinforced isolated supply. PS1 cannot do it as wired: its input is 5V_IN, which is gone in a lost N
+(PS2 down) and on the cell (3.0-4.1 V) it is below PS1's 4.5 V minimum. Options to price (Remy): an isolated DC-DC
+that runs from the cell, or an isolator with integrated isolated power. Battery cost: it runs only while PS2 is
+down. Decide only after the bench numbers (is the 1.4 V DC or AC? what is the quiet level, DC and AC? source
+impedance?). Note: a hand-held DMM reading I-N while both sit at 240 V to earth can be wrong (common-mode); the
+bench must use a differential probe.
+
+**Our own unit's N connection during a lost N.** Our PS2 is one of the A-N loads that pull N up to A, so it is part of
+the back-feed, but it does not change I-N directly. The opto input draws nothing below its threshold; the test
+output (PS1 via R5 / D3) is off and D3 blocks reverse current (bench-check that nothing of ours loads I in a lost N).
+The bench plan therefore runs every case with and without our unit connected.
+
+**Bench test plan (Emerald now, Brooks later; Steven, licensed, RCD-protected bench supply WITH an earth, never an
+isolation transformer, which would remove the condition being tested).**
+1. Set-up: supply A and N through a switch in N upstream of everything (lost N) and a separate A switch (blackout);
+   instruments: isolated differential probe on I-N and A-N, scope (battery or isolated), DMM only for N-E.
+2. Cases: alarm only; alarm + our unit (rev B now, rev G later); alarm + a lamp; two linked alarms; each with N open,
+   A open, and both open (2-pole trip). Ten repeats each, quiet and TEST pressed, plus a 10 min quiet log.
+3. Record per case: I-N DC and AC (quiet / alarm), A-N, N-E; whether every linked alarm sounds; I-N with 1 MΩ, 100 k
+   and 10 k loads (source impedance); our IO10 / IO17 readings.
+4. Field pickup experiment: a 10 x 10 mm copper plate on a battery-only test board in the box, scope on the plate
+   (10 MΩ probe) relative to the board's GND: healthy / lost N / A-only trip / 2-pole trip / blackout; then the same
+   with a dead cable run taped alongside a live one (ghost voltage), and the box near earthed metal.
+5. Pass criteria to design from: alarm level >= 2 x the highest quiet level (DC, after filtering) in every lost-N
+   case; field signal for lost N >= 2 x the highest ghost / blackout level. If either fails, the gap stays open and
+   goes to Steven and Cora (customer wording is Cora's: what the "mains lost" message may claim).
+**Recommendation:** run the bench plan first (one session). If the numbers pass, rev H adds (1) the field plate (cheap,
+LV only) to tell a lost N from a blackout, and (2) the powered high-impedance comparator for alarm detection in a
+lost N. Until then the "mains lost" alert is the only lost-N cover and must not be described as detecting alarms.
 
 ## 9. Open items
 - [ ] EMC Technologies quote → follow up asking them to include Wi-Fi/BT in testing

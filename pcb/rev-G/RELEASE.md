@@ -61,9 +61,44 @@ KiCad 10: `K="C:/Users/ssuka/AppData/Local/Programs/KiCad/10.0/bin"`, run from `
   (MDS01-N p.3). Calc (build.py ps1_drop, r14: routed copper 114.2 mm, +20 % on F2 and Q3, PS1 as constant power):
   4.588 V at 270 mA for the fault bound (MDS01L-05N full load, only with R5 and D3 shorted and I shorted to N),
   4.785 V at 56 mA for the R5-limited estimate.
-- **PS2 total in a test (r14 calc, build.py ps2_budget):** charger at its max input limit (RILIM 4.99k: 348 mA) +
-  PS1: 620 mA at the fault bound (OVER 600 by 3 %), 406 mA at the estimate. RILIM 5.62k would make it 581 mA at the
-  fault bound (decision with Otto / Steven). Measure the real total with the item above.
+- **PS2 total in a test (r15 calc, build.py ps2_budget): RILIM = 5.62k is the DEFAULT on the board, PENDING
+  STEVEN'S OK** (r14 was 4.99k: 620 mA at the fault bound, over 600). With 5.62k 1 %: charger input limit 234-309 mA
+  (KILIM 1330-1720, SLUS810N p.12); + PS1 = 581 mA at the fault bound, 367 mA at the estimate. Cost: the charger
+  gets up to ~40 mA less input than with 4.99k (charging a little slower when the ESP32 / modem are busy).
+  Measure the real total with the item above.
+- **PS2 above 70 C (r15, Otto item 4):** IRM-03 derates to 60 % = 360 mA at 85 C (IRM-03-SPEC p.3). With 5.62k the
+  steady load (no test) is at most 311 mA (charger limit + 1.5 mA ICC): within 360. In a test: 367 mA (estimate, 2 %
+  over) and 581 mA (fault bound) for up to 30 s. The overload trip is 105-260 % of rated power (p.2), so it would not
+  trip; the 85 C limit is a thermal one. Realistic load: unknown until measured (SIMCom gives no idle figure, Table
+  46 p.59 "TBD"). What to do: (1) get the box's real maximum ambient (UNCONFIRMED; Cora / install location); (2) if it
+  can pass 70 C, give the S3 control of U6 /CE (now tied to GND; CE high stops charging, OUT and supplement stay on,
+  SLUS810N p.8) and stop charging for the length of a test (cuts up to ~200 mA); (3) measure 5V_IN current hot.
+- **Charge termination with the modem off the cell (r15 topology):** with a full cell and the modem registered,
+  log CHG_STAT (IO2): it must go high-Z (done) and never blink at 2 Hz (safety-timer fault, Table 9-2 p.28). Repeat
+  with the modem transmitting.
+- **TH1 cell temperature (r15):** TH1 reads the - tab copper, not the cell core. Tape a thermocouple to the cell
+  can, heat the box (oven / hot air) from 25 to 55 C and cool to 0 C: record TH1's trip points (TS volts on U6.1,
+  charging stops at VHOT 300 mV / VCOLD 2.1 V, p.13) against the cell temperature. Accept if charging stops before
+  the cell passes 50 C and does not start below 0 C (+/-3 C, the NTC part's own tolerance to be added once chosen).
+- **Modem supply U9 (r15, part TBC):** scope MDM_VBAT at U4.55-57 during registration and a data burst, on mains and on
+  the cell alone: >= 3.4 V at all times, drop <= 300 mV (SIMCom V1.03 p.26-27). On the cell, also scope OUT vs BAT:
+  if BAT - OUT exceeds 200 mV for > 250 us the BQ24079 cuts OUT (supplement-mode short-circuit, VO(SC2) 200 mV min,
+  tDGL 250 us, SLUS810N p.12); if it does, raise C10 or limit U9's input current.
+- **Modem interface (Remy parts section 9, open items 23-28):**
+  23. VDD_1V8 (U4.15) in sleep (AT+CSCLK=1) and PSM: measure it. If it drops, U8 isolates and DTR cannot wake the
+      modem: then move U8's VCCB to another 1.8 V source or wake by another route.
+  24. U8's 71 k pull-downs with VCCB off: read IO5 / IO7 with the modem off (STATUS must read LOW). If they float,
+      add a 100 k pull-down on IO7.
+  25. U8 decoupling: CLOSED r15. TI SCES898C p.25 8.4.1 recommends 0.1 uF per supply (C17, C18 fitted).
+  26. MLCC DC-bias: Samsung typical 25 C data only. Measure C15 / C16 / C21 in circuit (LCR at bias) on the first boards
+      if the OUT / BAT ripple is marginal.
+  27. C15 / C16 0805 fit: CLOSED r15 (0805 pads placed, check_place 0 problems).
+  28. TVS on PWRKEY / RESET (SIMCom Fig 10 / 13, no part named): ESD-test the two pins on the first boards; add a TVS
+      footprint if they fail (part via Remy).
+- **QFN solder-mask web (r15, fab note 4):** U6 and U8 have 0.24 mm pads at 0.5 mm pitch (0.26 gap). With TI's NSMD
+  mask (0.07 max per side) the web is 0.12 mm. Ask the fab for its minimum web before ordering (fab not chosen);
+  if it is above 0.12, use a smaller mask expansion on these two parts. DRC allows 0.20 mm pad-to-pad inside U6 / U8
+  only (rev-g.kicad_dru rule D); confirm the fab's minimum copper gap is <= 0.20.
 - **Tag-Connect vs L1 (r14, Tess r13):** J6's NPTH peg hole is 1.09 mm from L1.2's pad (courtyards 0.22 mm apart;
   L1 is 4.0 mm tall on the bottom). On the first board, seat the TC2030-IDC-NL cable in J6 and check its legs clear
   L1's body and pads with no rocking; if not, move L1 / J6 before the production run.

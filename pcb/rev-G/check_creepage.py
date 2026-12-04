@@ -25,7 +25,9 @@ What it does
     sampled every 0.25 mm (a path through a point between samples can be up to about 0.01 mm shorter than shown).
     Diagonals that turn a corner of the edge face are not credited (small; corners only).
   - --release (Cora S18(4) gate): also FAIL on any copper pad with no net (unplated NPTH holes excepted). A pin
-    meant to be unconnected must carry KiCad's no-connect net (unconnected-*) from the schematic.
+    meant to be unconnected must carry KiCad's no-connect net (unconnected-*) from the schematic. r15: a NUMBERED
+    pad with no copper layer also FAILs (missing land), and so does a no-copper pad that carries a net (KiCad drops
+    the number of a no-copper pad on save); only unnumbered, net-less paste-only apertures are skipped.
 Not modelled (say so in any report): solder mask, coatings, part bodies (a part body over the barrier, e.g. PS2,
 U1, PS1, is the part maker's insulation and is outside this check).
 
@@ -412,16 +414,33 @@ def main():
         fail = True
         print("RELEASE FAIL: the mains net list must come from netclass MainsSide and match rev-F/common.py HV")
     if a.release:
-        nonet = [f"{f.GetReference()}.{p.GetNumber()}" for f in board.GetFootprints() for p in f.Pads()
-                 if p.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH and p.IsOnCopperLayer() and not p.GetNetname()]
-        # r14: paste-only apertures (A7670SA 2.10 pads' 4 x 0.80 stencil windows, U5 / U6 exposed-pad paste) have no
-        # copper and are not pins: they were being counted (342 -> 207 'pads' at r14 included 90 of them).
+        # r15 (Tess r14, Otto item 6): only UNNUMBERED, NET-LESS pads with no copper are skipped (paste-only apertures:
+        # A7670SA 2.10 pads' 0.80 windows, U5 / U6 / U8 exposed-pad paste). A NUMBERED pad with no copper is a pin
+        # whose land is missing: FAIL. Every other copper pad (numbered or not, NPTH excepted) must carry a net.
+        nonet, nocu, skipped = [], [], 0
+        for f in board.GetFootprints():
+            for p in f.Pads():
+                if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
+                    continue
+                tag = f"{f.GetReference()}.{p.GetNumber() or '(unnumbered)'}"
+                if not p.IsOnCopperLayer():
+                    # KiCad 10 drops the NUMBER of a pad with no copper layer when the board is saved and reloaded
+                    # (mutation test r15: U8.5 made paste-only came back as '' but still carrying net UART1_RX_3V3),
+                    # so a lost pin shows up as an unnumbered aperture WITH a net: that is a FAIL too.
+                    if p.GetNumber() == "" and not p.GetNetname(): skipped += 1
+                    else: nocu.append(tag + (f"[{p.GetNetname()}]" if p.GetNetname() else ""))
+                elif not p.GetNetname():
+                    nonet.append(tag)
+        print(f"release: {skipped} unnumbered paste-only apertures skipped")
+        if nocu:
+            fail = True
+            print(f"RELEASE FAIL: {len(nocu)} pin pads with no copper (missing land; numbered, or carrying a net): " + " ".join(sorted(nocu)))
         if nonet:
             fail = True
             print(f"RELEASE FAIL: {len(nonet)} copper pads with no net (give NC pins the schematic no-connect net): "
                   + " ".join(sorted(nonet)))
-        else:
-            print("release: every copper pad has a net")
+        if not nocu and not nonet:
+            print("release: every copper pad has a net and every numbered pad has copper")
     for tag, grow in (("nominal outline", 0.0), (f"edges moved out {a.slot_tol} mm (cut at fab minimum)", a.slot_tol)):
         res, bridges, nn, R, hvi, lvi = run(board, a, grow)
         res.sort(key=lambda r: r[0])

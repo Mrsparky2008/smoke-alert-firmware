@@ -2,13 +2,16 @@
 
   "C:\\Users\\ssuka\\AppData\\Local\\Programs\\KiCad\\10.0\\bin\\python.exe" build.py
 
-Status 4 Dec 2026 (mason): concept placement for review. Real footprints are from the KiCad 10 library, except two
+Status 4 Dec 2026 (mason, round 15): concept placement for review. r15: microphone removed (IO11-13 free); TS on a
+10k NTC (TH1); U6 /CHG -> IO2, /PGOOD -> IO8, TMR resistor; modem VBAT moved off the cell onto MDM_VBAT (U9 regulator
+placeholder from VSYS, EN IO18); modem level shifter U8 + PWRKEY/RESET NPNs Q5/Q6 placed (Remy section 9); C14-C16,
+U7 / U5 decoupling parts chosen; RILIM 5.62k (pending Steven). Real footprints are from the KiCad 10 library, except two
 built here from the maker's drawings:
   U4 A7670SA: SIMCom A7672X/A7670X Series Hardware Design V1.03 (2022-11-02) Fig 4 p.24 + Fig 2 p.14, 124 pads
      (was a 24 x 24 placeholder citing V1.00, whose 88-pin pattern is superseded). Now on the BOTTOM: see U4 below.
   PS1 MDS01L-05N: Mean Well MDS01-N spec 2024-08-12 p.4 (pins 1, 2, 5, 7; 2.54 grid; 0.8 holes)
   U6 BQ24079: TI RGT0016C, SLUS810N p.52-54 (4222419/E); U7 TLV75733P: KiCad SOT-23-5. PROPOSED parts (4 Dec
-     2026), IC footprints only, passives not placed
+     2026); passives placed r14 / r15
   BT1 Keystone 1050 SMT holder: Keystone DWG 1050 rev B (pads 7.34 x 6.35, 52.37 over pads, 1.98 peg hole)
   F2 Littelfuse 0468.500NR: 468 Series datasheet rev 05/22/15 p.3 (IR-reflow pads 1.14 x 2.03, 3.81 over both)
   L1 Bourns SRN5040-470M: SRN5040 datasheet REV. 08/17 p.1 (pads 1.5 x 4.0, 5.1 over both); C11 Murata
@@ -19,7 +22,7 @@ Board 67.5 x 55.5 (v2, 3 Dec 2026; v1 was 79 x 58, kept as build-v1-79x58.py.bak
 (box measured outside only). Nets are assigned only where the pin mapping is documented (J1, F1, PS2 from the
 Mean Well IRM-03 spec SMD pin table, U1, U3/Q4 as rev F). r14 (4 Dec 2026): U5 netted from the S3 pin map S3_PINS
 (datasheet v1.8 Table 3-1), U6 BQ24079 + its passives, U7, U4 power / control / UART pins, J4, BT1, LEDs, SW1, J6,
-sense dividers; tamper footprints reserved DNP; modem level shifter / PWRKEY-RESET NPNs NOT placed. Not for ordering.
+sense dividers; tamper footprints reserved DNP. r15: modem level shifter U8 + PWRKEY/RESET NPNs placed. Not for ordering.
 
 Seen from above:
   x 0..13      240 V column: J1 tail pads and PS2 input pins at the top, F1 below J1 (r6, Cora S14 option 2),
@@ -55,6 +58,8 @@ FAB_NOTES = [                   # fabrication notes, printed on the board (Cmts.
     "1. barrier slot: non-plated routed cut, finished 2.0 mm, min 1.8 mm, no copper or plating on the walls",
     "2. no panel tabs or mouse-bites on the 240 V block (x 0..15, y 37.6..55.5); keep the router end radius",
     "3. outer copper 1 oz (35 um) finished minimum (the PS1 supply drop budget assumes it)",
+    "4. U6, U8: 0.5 mm pitch QFN, pads 0.24 wide (gap 0.26): solder-mask web between pads required; mask expansion",
+    "   <= 0.07 mm per side (TI NSMD) leaves a 0.12 mm web: confirm the fab holds it, else tell us before building",
 ]
 U4X, U4Y = 41.0, 2.5            # A7670SA body top-left (bottom side, seen from above); keep-out box 39..67 x 0.5..28.5
 J4XY = (53.2, 29.0)             # U.FL courtyard top-left, bottom side, next to RF_ANT (pad 60), clear of U5's EP vias
@@ -72,35 +77,40 @@ S3_PINS = [
     (1, "GND", "GND", "ground"), (40, "GND", "GND", "ground"), (41, "EPAD", "GND", "ground (exposed pad)"),
     (2, "3V3", "3V3", "supply from U7 TLV75733P"),
     (3, "EN", "ESP_EN", "chip enable: R15 10k to 3V3 + C12 1 uF to GND (Fig 9-1); J6 pin 5 pulls it low to reset"),
-    (4, "IO4", "UART1_TX_3V3", "modem UART TX -> level shifter -> U4.10 RXD (1.8 V)"),
-    (5, "IO5", "UART1_RX_3V3", "modem UART RX <- level shifter <- U4.9 TXD (1.8 V)"),
-    (6, "IO6", "MDM_DTR_3V3", "modem DTR -> level shifter -> U4.3 (LOW = keep awake, as the prototype)"),
-    (7, "IO7", "MDM_STATUS_3V3", "modem STATUS in <- level shifter <- U4.66 (HIGH = powered up, Table 10 p.30)"),
-    (8, "IO15", "MDM_PWRKEY_CTL", "modem PWRKEY: HIGH turns on an NPN that pulls U4.1 low (VBAT domain, p.18/p.29)"),
-    (9, "IO16", "MDM_RESET_CTL", "modem RESET: HIGH turns on an NPN that pulls U4.16 low (VBAT domain, p.18)"),
+    (4, "IO4", "UART1_TX_3V3", "modem UART TX -> U8 A1 -> B1 -> U4.10 RXD (1.8 V)"),
+    (5, "IO5", "UART1_RX_3V3", "modem UART RX <- U8 A3 <- B3 <- U4.9 TXD (1.8 V)"),
+    (6, "IO6", "MDM_DTR_3V3", "modem DTR -> U8 A2 -> B2 -> U4.3 (LOW = keep awake, as the prototype)"),
+    (7, "IO7", "MDM_STATUS_3V3", "modem STATUS in <- U8 A4 <- B4 <- U4.66 (HIGH = powered up, Table 10 p.30)"),
+    (11, "IO18", "MDM_PWR_EN", "modem supply enable: HIGH = U9 (modem VBAT regulator, part TBC) on; R27 100k pull-up "
+                               "so the modem is powered by default (SIMCom V1.03 p.27-28: MCU-controlled VBAT cut, r15)"),
+    (12, "IO8", "PGOOD_STAT", "U6 /PGOOD (open drain, LOW = valid input), R25 100k to 3V3 (SLUS810N p.8, r15)"),
+    (8, "IO15", "MDM_PWRKEY_CTL", "modem PWRKEY: HIGH turns on Q5 MMBT3904 (R20 4.7k base, R21 47k B-E) that pulls U4.1 low (p.18/p.29 Fig 10)"),
+    (9, "IO16", "MDM_RESET_CTL", "modem RESET: HIGH turns on Q6 MMBT3904 (R22 4.7k base, R23 47k B-E) that pulls U4.16 low (p.18, Fig 13 p.32)"),
     (10, "IO17", "ALARM_IN", "alarm opto U1.5, R3 10k pull-up to 3V3, LOW = alarm"),
     (17, "IO9", "BATT_SENSE", "battery ADC1_CH8: VBAT -> R8 100k -> IO9 -> R10 100k -> GND (x2, as the prototype)"),
     (18, "IO10", "MAINS_SENSE", "mains ADC1_CH9: 5V_IN -> R6 10k -> IO10 -> R7 10k -> GND (as rev F / opto board)"),
-    (19, "IO11", "MIC_BCLK", "RESERVED I2S mic SCK (mic not on rev G: Steven to decide keep/drop)"),
-    (20, "IO12", "MIC_WS", "RESERVED I2S mic WS"),
-    (21, "IO13", "MIC_SD", "RESERVED I2S mic SD"),
     (22, "IO14", "BTN_SETUP", "SW1 to GND, internal pull-up; short press = restart, hold 5 s = Wi-Fi setup (firmware)"),
     (23, "IO21", "IO21", "TEST_EN: R14 100R -> Q3 gate, R13 100k pull-down (kept from r9)"),
     (27, "IO0", "IO0_BOOT", "strapping: programming only, J6 pin 6 (internal weak pull-up = SPI boot, Table 4-1)"),
     (35, "IO42", "LED_STATUS", "D5 STATUS LED anode, D5 cathode -> R12 -> GND"),
     (36, "RXD0", "U0RXD", "programming UART0 RX (GPIO44), J6 pin 4"),
     (37, "TXD0", "U0TXD", "programming UART0 TX (GPIO43), J6 pin 3"),
+    (38, "IO2", "CHG_STAT", "U6 /CHG (open drain, LOW = charging, 2 Hz = safety-timer fault), R24 100k to 3V3 "
+                            "(SLUS810N p.8, Table 9-2 p.28, r15)"),
     (39, "IO1", "TAMPER", "RESERVED tamper switch SW2 (DNP), R16 10k pull-up + C13 100 nF (DNP)"),
 ]
-S3_UNUSED = ("11 IO18, 12 IO8, 24 IO47, 25 IO48, 31 IO38, 32-34 IO39-41 (JTAG pads, free while JTAG is on USB), "
-             "38 IO2 (ADC1_CH1, spare); not used on purpose: 13/14 IO19/20 (USB), 15 IO3, 16 IO46, 26 IO45 (strapping, "
+S3_UNUSED = ("19-21 IO11-13 (freed r15: microphone removed, Steven 4 Dec 2026), 24 IO47, 25 IO48, 31 IO38, "
+             "32-34 IO39-41 (JTAG pads, free while JTAG is on USB); not used on purpose: 13/14 IO19/20 (USB), 15 IO3, 16 IO46, 26 IO45 (strapping, "
              "left at their internal defaults), 28-30 IO35-37 (octal PSRAM on R8 modules)")
 # A7670SA side (SIMCom A7672X/A7670X Hardware Design V1.03 Table 3 p.15, Table 7 p.18-22). UART/DTR/STATUS are 1.8 V
 # (p.19, p.22); PWRKEY/RESET are VBAT-domain inputs with 50k internal pull-ups, drive with an open-collector NPN
 # (SIMCom recommends MMBT3904 for its transistor level shifters, p.33). The interface parts between U5 and U4 are NOT
 # placed (parts via Remy): so the 3V3-side and 1V8-side nets below end at their own pins for now.
+# r15: the interface parts ARE placed (U8 SN74AXC4T774BQBR, Q5/Q6 MMBT3904 + R20-R23; Remy parts section 9) and the
+# modem VBAT pins 55-57 are on their own rail MDM_VBAT (U9 regulator from VSYS), NO LONGER on the cell (Tess r14:
+# a load on the BQ24079 BAT pin is counted as charge current, SLUS810N p.25/p.28; see U6 below).
 A7670_NETS = {"1": "MDM_PWRKEY", "16": "MDM_RESET", "9": "MDM_TXD_1V8", "10": "MDM_RXD_1V8", "3": "MDM_DTR_1V8",
-              "66": "MDM_STATUS_1V8", "15": "MDM_1V8", "55": "VBAT", "56": "VBAT", "57": "VBAT", "60": "RF_ANT"}
+              "66": "MDM_STATUS_1V8", "15": "MDM_1V8", "55": "MDM_VBAT", "56": "MDM_VBAT", "57": "MDM_VBAT", "60": "RF_ANT"}
 A7670_GND = [2, 17, 18, 29, 39, 45, 46, 54, 58, 59, 61, 62, 63, 64, 65] + list(range(69, 93)) + [94]   # Table 7 p.18
 
 
@@ -296,6 +306,41 @@ def rgt0016c(b, ref, value):
     return f
 
 
+def axc4t774_bqb(b, ref, value, padnets):
+    """TI BQB0016A WQFN-16 2.5 x 3.5, P0.5 land (r15, 4 Dec 2026, mason) for the SN74AXC4T774BQBR, from TI SCES898C
+    (SN74AXC4T774, rev C May 2022; https://www.ti.com/lit/ds/symlink/sn74axc4t774.pdf, saved
+    oscar/research/downloads/pcb-rev-g/TI_sn74axc4t774.pdf): package outline p.33 and EXAMPLE BOARD LAYOUT p.34
+    (drawing 4224640/B 01/2026): 16 x (0.6 x 0.24) pads, R0.05, 0.5 pitch; side-pad centres 2.3 apart, end-pad
+    centres 3.3 apart (pins 1/16 and 8/9 at x -/+0.25); exposed pad 1.0 x 2.0 (17); paste p.35: EP 0.95 x 1.79 (85 %),
+    signal paste = pad. NSMD, mask 0.07 max all round (p.34). Pixel-checked against the dimensions (99 px/mm at 120 dpi).
+    Pin numbers: Table 4-1 p.3, BQB column (1 DIR1, 2 DIR2, 3-6 A1-A4, 7 DIR3, 8 DIR4, 9 OE, 10 GND, 11-14 B4-B1,
+    15 VCCB, 16 VCCA). Top view, pins 1 / 16 at the top (-y), 2-7 down the left, 10-15 up the right."""
+    f = pcbnew.FOOTPRINT(b.b); f.SetReference(ref); f.SetValue(value)
+    f.SetLibDescription("TI BQB0016A WQFN-16 2.5x3.5 P0.5, SCES898C p.33-35 (4224640/B)")
+    cu = pcbnew.LSET(); [cu.AddLayer(l) for l in (pcbnew.F_Cu, pcbnew.F_Paste, pcbnew.F_Mask)]
+    cu_np = pcbnew.LSET(); [cu_np.AddLayer(l) for l in (pcbnew.F_Cu, pcbnew.F_Mask)]
+    paste = pcbnew.LSET(); paste.AddLayer(pcbnew.F_Paste)
+    pads = ([(1, -0.25, -1.65, 0.24, 0.6), (16, 0.25, -1.65, 0.24, 0.6), (8, -0.25, 1.65, 0.24, 0.6),
+             (9, 0.25, 1.65, 0.24, 0.6)] +
+            [(n, -1.15, -1.25 + 0.5 * (n - 2), 0.6, 0.24) for n in range(2, 8)] +
+            [(n, 1.15, 1.25 - 0.5 * (n - 10), 0.6, 0.24) for n in range(10, 16)])
+    for n, x, y, w, h in pads:
+        pd = _pad(f, n, x, y, w, h, pcbnew.PAD_SHAPE_ROUNDRECT, cu)
+        pd.SetRoundRectRadiusRatio(pcbnew.F_Cu, 0.05 / 0.24)
+    _pad(f, 17, 0, 0, 1.0, 2.0, pcbnew.PAD_SHAPE_RECT, cu_np)
+    _pad(f, "", 0, 0, 0.95, 1.79, pcbnew.PAD_SHAPE_RECT, paste)
+    for pd in f.Pads():
+        if pd.GetNumber() in padnets: pd.SetNet(b.net(padnets[pd.GetNumber()]))
+    _poly(f, pcbnew.F_Fab, [(-1.25, -1.75), (1.25, -1.75), (1.25, 1.75), (-1.25, 1.75)], 0.1)
+    _poly(f, pcbnew.F_Fab, [(-1.25, -1.25), (-0.75, -1.75), (-1.25, -1.75)], 0.1)
+    _poly(f, pcbnew.F_CrtYd, [(-1.7, -2.2), (1.7, -2.2), (1.7, 2.2), (-1.7, 2.2)], 0.05)
+    dot = pcbnew.PCB_SHAPE(f); dot.SetShape(pcbnew.SHAPE_T_CIRCLE); dot.SetLayer(pcbnew.F_SilkS)
+    dot.SetCenter(P(-0.85, -2.0)); dot.SetEnd(P(-0.8, -2.0)); dot.SetWidth(FromMM(0.2)); dot.SetFilled(True); f.Add(dot)
+    b.b.Add(f)
+    assert all(pd.GetNumber() == "" or pd.GetNumber() in padnets for pd in f.Pads()), f"{ref} pin without a net"
+    return f
+
+
 def bom(f, mfr, mpn, digikey, datasheet):
     """BOM fields (r11, 4 Dec 2026): hidden footprint fields, exported with the board. DigiKey = DigiKey Australia
     part number as read by Remy on 4 Dec 2026 (oscar/research/pcb-rev-g-parts.md section 8)."""
@@ -407,6 +452,12 @@ DRU = f"""(version 1)
 (rule "L-N/L-I creepage 2.5 mm (S14)"
   (constraint creepage (min 2.5mm))
   (condition "{_LN}"))
+# D. Fine-pitch QFN lands (r15, Otto item 5): TI's own lands put 0.24 pads at 0.5 pitch = 0.26 mm gaps (U6 RGT0016C,
+# SLUS810N p.53; U8 BQB0016A, SCES898C p.34), under the 0.3 default netclass. Pad-to-pad inside the SAME part only:
+# 0.20 mm (fab minimum not known: no fab chosen; confirm >= its figure, typical 2-layer service quotes 0.1-0.15).
+(rule "QFN pad-to-pad inside U6 / U8 0.20 mm (TI land 0.26)"
+  (constraint clearance (min 0.2mm))
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && ((A.memberOfFootprint('U6') && B.memberOfFootprint('U6')) || (A.memberOfFootprint('U8') && B.memberOfFootprint('U8')))"))
 """
 
 
@@ -554,7 +605,8 @@ def ps1_drop(length):
 
 # r14 (Otto item 1, Tess r13): BQ24079 input current limit. ILIM resistor mode (EN2 = HI, EN1 = LO, SLUS810N Table 7-2
 # p.9); KILIM 1330 / 1525 / 1720 A.ohm for ILIM 200-500 mA (p.12). RILIM range 1.1k-8k (p.10).
-RILIM = 4990.0                       # ohm, 1 % (Otto's brief, r14). See ps2_budget() for the change if it is not enough.
+RILIM = 5620.0                       # ohm, 1 %. r15 DEFAULT 5.62k (Otto): 581 mA at the PS1 fault bound. PENDING Steven's OK
+                                     # (RELEASE.md); r14 was 4.99k (620 mA, over 600). YAGEO RC0402FR-075K62L (Remy 9e).
 RISET = 4420.0                       # ohm, 1 %: ICHG = KISET / RISET = 797 / 890 / 975 -> 180 / 201 / 221 mA (p.13); cell TBC
 
 
@@ -573,6 +625,12 @@ def ps2_budget(i_ps1_bound, i_ps1_est):
         res[what] = tot
         print(f"  PS2 load, charger at its max limit + {what} ({i * 1000:.0f} mA): {tot:.0f} mA "
               f"({'OVER' if tot > 600 else 'within'} 600 mA, {tot / 6:.0f} %) + U3 Iq (unconfirmed)")
+    # r15 (Otto item 4): IRM-03 derating, 100 % to 70 C, 60 % = 360 mA at 85 C (IRM-03-SPEC p.3 curve). Steady state
+    # (no test running) the 5V_IN load is at most the charger limit + ICC: every other load sits behind U6.
+    steady = imax + 1.5
+    print(f"  85 C (360 mA): steady, no test: <= {steady:.0f} mA ({'within' if steady <= 360 else 'OVER'}); in a test "
+          f"{imax + 1.5 + i_ps1_est * 1000:.0f} mA (estimate) / {imax + 1.5 + i_ps1_bound * 1000:.0f} mA (fault bound)")
+    res["steady"] = steady
     need = 1720.0 / ((600 - 1.5 - i_ps1_bound * 1000) * 0.99)
     print(f"  to hold 600 mA even at the fault bound: RILIM >= {need * 1000:.0f} ohm; E96 5.36k -> "
           f"{1720 / 5.36 / 0.99 + 1.5 + i_ps1_bound * 1000:.0f} mA, 5.62k -> {1720 / 5.62 / 0.99 + 1.5 + i_ps1_bound * 1000:.0f}"
@@ -744,59 +802,100 @@ def build():
           {"1": "5V_IN", "2": "GND", "3": "GND", "5": "GATE", "6": "VBUS"}), 62.5, 38.6)
     at(fp("Package_TO_SOT_SMD", "SOT-23", "Q4", "DMG2305UX", 0, 0, 0, {"1": "GATE", "2": "VBUS", "3": "5V_IN"}), 62.5, 42.4)
     # U6 BQ24079 (PROPOSED, needs Steven's OK) on TI RGT0016C (SLUS810N p.52-54, 4222419/E), built by rgt0016c(). The
-    # BQ24079 stays (not BQ24072): BAT at most 4.141 V (p.13), and the modem sits on BAT. OUT with mains present =
-    # 5.4/5.5/5.6 V (p.12), clamped by the input: OUT <= VIN <= 5.125 V (IRM-03 spec p.2). The A7670SA (VBAT abs max
-    # 4.8 V) is on BAT, NEVER on OUT. U7 TLV75733P runs from OUT (VIN 5.5 V max rec., 6.0 V abs max, SBVS322C p.4).
-    # r14 NETS (Otto item 1; SLUS810N Table 7-1 p.8-9, '75/'79 column, RGT pin numbers; Fig 7-3 p.8 pin layout):
+    # BQ24079 stays (not BQ24072): BAT at most 4.141 V (p.13). OUT with mains present = 5.4/5.5/5.6 V (p.12), clamped
+    # by the input: OUT <= VIN <= 5.125 V (IRM-03 spec p.2). U7 TLV75733P runs from OUT (VIN 5.5 V max rec., 6.0 V
+    # abs max, SBVS322C p.4).
+    # r15 TOPOLOGY (Tess r14, Otto item 3): the A7670SA is NO LONGER on BAT. The charger regulates and terminates on
+    # the current it sources from BAT ("current sourced from BAT", p.25; termination when "the battery current reaches
+    # ITERM", p.25; ITERM = 0.09-0.11 x ICHG = 16-24 mA at RISET 4.42k, p.13), so a modem on the BAT node is counted as
+    # charge current: whenever it draws more than ITERM (SIMCom gives no idle figure: V1.03 Table 46 p.59 "TBD") the
+    # charge never terminates, the fast-charge timer runs out, the charger latches a fault (p.28: cleared only by
+    # toggling CE or input power) and the modem then drains the cell WITH MAINS PRESENT. The timers are slowed only for
+    # DPPM / VIN-DPM / thermal regulation (p.28), not for a load on BAT. Fix: modem VBAT = MDM_VBAT from U9 (below),
+    # fed from OUT (VSYS), enable from the S3 (SIMCom V1.03 p.27: "LDO or DC-DC chip with an enable pin ... controlled
+    # by the MCU"). BAT now carries only the cell, C16, the R8/R10 sense divider (~21 uA) and nothing else.
+    # NETS (SLUS810N Table 7-1 p.8-9, '75/'79 column, RGT pin numbers; Fig 7-3 p.8 pin layout):
     #   13 IN = VBUS (after the U3/Q4 ideal diode), C14 1 uF to GND ("1 uF to 10 uF", p.8)
-    #   10, 11 OUT = VSYS (system rail: U7, LEDs, ESP32), C15 10 uF ("4.7 uF to 47 uF", p.8)
-    #   2, 3 BAT = VBAT (BT1 +, A7670SA VBAT 55-57, battery sense), C16 10 uF ("4.7 uF to 47 uF", p.8)
+    #   10, 11 OUT = VSYS (system rail: U7, U9, LEDs), C15 22 uF ("4.7 uF to 47 uF", p.8)
+    #   2, 3 BAT = VBAT (BT1 +, battery sense), C16 22 uF ("4.7 uF to 47 uF", p.8)
     #   5 EN2 = VBUS, tied HIGH, 6 EN1 = GND, tied LOW -> ILIM resistor mode (Table 7-2 p.9). FIXED LEVELS, never a GPIO.
     #     EN2 on IN (not OUT): high exactly when an input exists, no start-up pass through USB100. EN pins abs max 7 V
     #     (p.10); IN can reach at most IRM-03-5 over-voltage 6.8 V (IRM-03-SPEC p.2, 5.2-6.8 V) before the IRM shuts.
     #   12 ILIM: R17 RILIM to GND (value: RILIM above; see ps2_budget())
     #   16 ISET: R18 RISET to GND (value: RISET above; cell not chosen, 200 mA nominal is <= 0.5 C for any >= 400 mAh cell)
-    #   1 TS: R19 10k fixed to GND ("applications that do not use the TS function", p.9). OPEN: no cell temperature
-    #     cut-off this way; a 10k NTC (TI's example 103AT-2, p.34) at the cell is the alternative (Steven / Cora)
+    #   1 TS: TH1 10k NTC (103AT curve) to GND, r15 (Tess r14 safety FAIL on the fixed 10k): INTC 72/75/78 uA, VHOT
+    #     270/300/330 mV, VCOLD 2000/2100/2200 mV (p.13) = charging only between 0 C and 50 C, 3 C hysteresis (p.14
+    #     note 1; "allowed temperature range for 103AT-2 type thermistor is 0 C to 50 C", p.30). TH1 sits on the BOTTOM
+    #     beside BT1's - tab, its GND pad joined to the tab pad by a 1 mm track (the cell's - can is the thermal path).
     #   4 /CE = GND (charging enabled, p.8); 15 SYSOFF = GND ("low for normal operation, do not leave unconnected", p.8)
-    #   14 TMR: no net = default safety timers (fast charge 18000 s typ, p.9 / p.13); 7 /PGOOD and 9 /CHG: open-drain,
-    #     not used (no net). 8 VSS and 17 thermal pad = GND (p.9).
+    #   9 /CHG = CHG_STAT -> IO2, R24 100k to 3V3 ("1k-100k", p.8): LOW charging, 2 Hz safety-timer fault (Table 9-2)
+    #   7 /PGOOD = PGOOD_STAT -> IO8, R25 100k to 3V3 ("1-k to 100-k", p.8): LOW = valid input (Table 9-1)
+    #   14 TMR: R26 to GND (p.9: "18-k to 72-k ... to program the timers"; TMR to VSS would DISABLE them, never).
+    #     tPRECHG = KTMR x RTMR, tMAXCHG = 10 x KTMR x RTMR, KTMR 36/48/60 s/kohm (p.13, p.27). R26 = 69.8k -> fast
+    #     charge 7.0 / 9.3 / 11.6 h (min/typ/max), pre-charge 0.70 / 0.93 / 1.16 h. Sized so a 1000 mAh cell at the
+    #     minimum ICHG 180 mA (5.6 h CC + taper) finishes inside the MINIMUM timer; re-size when the cell is chosen.
+    #   8 VSS and 17 thermal pad = GND (p.9).
     u6 = rgt0016c(B, "U6", "BQ24079RGT (proposed)"); at(u6, 41.2, 45.8)
-    U6_NETS = {"1": "U6_TS", "2": "VBAT", "3": "VBAT", "4": "GND", "5": "VBUS", "6": "GND", "8": "GND",
-               "10": "VSYS", "11": "VSYS", "12": "U6_ILIM", "13": "VBUS", "15": "GND", "16": "U6_ISET", "17": "GND"}
+    U6_NETS = {"1": "U6_TS", "2": "VBAT", "3": "VBAT", "4": "GND", "5": "VBUS", "6": "GND", "7": "PGOOD_STAT",
+               "8": "GND", "9": "CHG_STAT", "10": "VSYS", "11": "VSYS", "12": "U6_ILIM", "13": "VBUS", "14": "U6_TMR",
+               "15": "GND", "16": "U6_ISET", "17": "GND"}
     for pd in u6.Pads():
         if pd.GetNumber() in U6_NETS: pd.SetNet(B.net(U6_NETS[pd.GetNumber()]))
+    assert all(pd.GetNumber() == "" or pd.GetNumber() in U6_NETS for pd in u6.Pads()), "U6 pin without a net"
     # U7 TLV75733PDBV: 1 IN, 2 GND, 3 EN, 4 NC, 5 OUT (SBVS322C Pin Functions p.3). EN tied to IN (always on).
-    # Its 1 uF in / out capacitors (p.3) and U5's 22 uF + 0.1 uF (Fig 9-1) are NOT placed yet.
+    # r15: its 1 uF in / out capacitors (C19, C20) and U5's 22 uF + 0.1 uF (C21, C22) are placed (Remy 9d).
     u7 = at(fp("Package_TO_SOT_SMD", "SOT-23-5", "U7", "TLV75733PDBV (proposed)", 0, 0, 0,
                {"1": "VSYS", "2": "GND", "3": "VSYS", "5": "3V3"}), 48.6, 45.8)
-    for f, x, y in ((u6, 47.0, 48.0), (u7, 54.3, 47.5)):          # references beside the parts, off U5's pads/silk
-        f.Reference().SetPosition(P(x, y)); f.Reference().SetTextAngle(pcbnew.EDA_ANGLE(90, pcbnew.DEGREES_T))
-        f.Reference().SetLayer(pcbnew.F_Fab)                       # r14: the passives took the silk room
-    # U6 passives (r14), top, in the gap between U6 and U7 and under U6. Values: Otto's brief / SLUS810N as above.
-    # Capacitor parts (voltage, dielectric, DC-bias derating) not chosen: Remy. 10 uF on OUT/BAT keeps >= 4.7 uF
-    # effective at 4-5 V only if the part's DC-bias curve says so (UNCONFIRMED until chosen).
-    small = lambda lib, name, ref, val, rot, x, y, nets: fp(lib, name, ref, val, x, y, rot, nets)
-    for ref, val, kind, rot, x, y, nets in [
-            ("R17", f"{RILIM / 1000:.2f}k 1% RILIM", "R0402", 90, 45.9, 46.95, {"1": "U6_ILIM", "2": "GND"}),
-            ("R18", f"{RISET / 1000:.2f}k 1% RISET", "R0402", 90, 45.9, 48.95, {"1": "U6_ISET", "2": "GND"}),
-            ("C15", "10uF OUT (TBC)", "C0603", 90, 47.6, 47.3, {"1": "VSYS", "2": "GND"}),
-            ("R19", "10k TS (or NTC)", "R0402", 90, 47.6, 49.85, {"1": "U6_TS", "2": "GND"}),
-            ("C16", "10uF BAT (TBC)", "C0603", 0, 42.7, 50.6, {"1": "VBAT", "2": "GND"}),
-            ("C14", "1uF IN (TBC)", "C0402", 0, 45.35, 50.6, {"1": "VBUS", "2": "GND"}),
-            # U5 EN RC (Espressif Fig 9-1 p.41: R 10k, C 1 uF), right of U7
-            ("R15", "10k EN pull-up", "R0402", 0, 54.6, 46.6, {"1": "ESP_EN", "2": "3V3"}),
-            ("C12", "1uF EN (TBC)", "C0402", 0, 54.6, 48.0, {"1": "ESP_EN", "2": "GND"}),
-            ]:
-        lib, name = {"R0402": ("Resistor_SMD", "R_0402_1005Metric"), "C0402": ("Capacitor_SMD", "C_0402_1005Metric"),
-                     "C0603": ("Capacitor_SMD", "C_0603_1608Metric")}[kind]
-        f = small(lib, name, ref, val, rot, x, y, nets)
-        f.Reference().SetLayer(pcbnew.F_Fab); f.Reference().SetTextSize(VECTOR2I(FromMM(0.4), FromMM(0.4)))
+    for f, x, y in ((u6, 44.0, 45.2), (u7, 50.7, 45.2)):          # references on F.Fab (no silk room)
+        f.Reference().SetPosition(P(x, y)); f.Reference().SetLayer(pcbnew.F_Fab)
+        f.Reference().SetTextSize(VECTOR2I(FromMM(0.5), FromMM(0.5))); f.Reference().SetTextThickness(FromMM(0.08))
+    # PASSIVES (r15). Parts: Remy, research/pcb-rev-g-parts.md section 9 (9c-9e), DigiKey AU 4 Dec 2026; DigiKey part
+    # numbers were not given in section 9, so the DigiKey field says so. 1 uF = Samsung CL10B105KO8VPNC 16 V X7R 0603
+    # (0.72 uF worst case at 5 V); 22 uF = Samsung CL21A226MOCLRNC 16 V X5R 0805 (6.7 uF worst at 5 V, >= 4.7 uF);
+    # 0.1 uF = Samsung CL05B104KO5NNWC 16 V X7R 0402. DC-bias: Samsung part pages, typical 25 C (Remy 9d, unconfirmed
+    # 26). TOP side, around U6 / U7 (C15 / C16 / C14 moved from 0603 / 0402 to the 0805 / 0603 parts; SW1 moved to the
+    # right to make room). Each entry: ref, value, footprint, rotation, centre x, y, nets, (mfr, mpn), datasheet.
+    SAM = "https://product.samsungsem.com/mlcc/{}.do"
+    C1U = ("Samsung Electro-Mechanics", "CL10B105KO8VPNC", SAM.format("CL10B105KO8VPN"))
+    C22U = ("Samsung Electro-Mechanics", "CL21A226MOCLRNC", SAM.format("CL21A226MOCLRN"))
+    C100N = ("Samsung Electro-Mechanics", "CL05B104KO5NNWC", SAM.format("CL05B104KO5NNW"))
+    LIB = {"R0402": ("Resistor_SMD", "R_0402_1005Metric"), "C0402": ("Capacitor_SMD", "C_0402_1005Metric"),
+           "C0603": ("Capacitor_SMD", "C_0603_1608Metric"), "R0603": ("Resistor_SMD", "R_0603_1608Metric"), "C0805": ("Capacitor_SMD", "C_0805_2012Metric")}
+    def passive(ref, val, kind, rot, x, y, nets, part=None, bottom=False):
+        lib, name = LIB[kind]
+        f = fp(lib, name, ref, val, x, y, rot, nets)
+        if bottom:
+            f.Flip(f.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT); f.SetPosition(P(x, y))
+        f.Reference().SetLayer(pcbnew.B_Fab if bottom else pcbnew.F_Fab)
+        f.Reference().SetTextSize(VECTOR2I(FromMM(0.4), FromMM(0.4)))
         f.Reference().SetTextThickness(FromMM(0.06)); f.Reference().SetPosition(P(x, y))
+        if part:
+            bom(f, part[0], part[1], "not in parts section 9 (Remy)", part[2])
+        return f
+    for ref, val, kind, rot, x, y, nets, part in [
+            ("R17", f"{RILIM / 1000:.2f}k 1% RILIM", "R0402", 90, 45.9, 46.95, {"1": "U6_ILIM", "2": "GND"},
+             ("YAGEO", "RC0402FR-075K62L", "")),
+            ("R18", f"{RISET / 1000:.2f}k 1% RISET", "R0402", 90, 45.9, 48.95, {"1": "U6_ISET", "2": "GND"},
+             ("YAGEO", "RC0402FR-074K42L", "")),
+            ("C15", "22uF 16V X5R OUT", "C0805", 90, 47.52, 47.5, {"1": "VSYS", "2": "GND"}, C22U),
+            ("C16", "22uF 16V X5R BAT", "C0805", 0, 42.9, 50.85, {"1": "VBAT", "2": "GND"}, C22U),
+            ("C14", "1uF 16V X7R IN", "C0603", 0, 42.7, 52.75, {"1": "VBUS", "2": "GND"}, C1U),
+            ("R26", "69.8k 1% TMR (TBC with cell)", "R0402", 90, 45.21, 50.92, {"1": "U6_TMR", "2": "GND"}, None),
+            ("R24", "100k CHG pull-up", "R0402", 0, 42.1, 54.25, {"1": "CHG_STAT", "2": "3V3"}, None),
+            ("R25", "100k PGOOD pull-up", "R0402", 0, 44.1, 54.25, {"1": "PGOOD_STAT", "2": "3V3"}, None),
+            # U7 in / out (SBVS322C p.3: >= 1 uF each, > 0.47 uF effective)
+            ("C19", "1uF 16V X7R U7 IN", "C0603", 0, 50.1, 50.2, {"1": "VSYS", "2": "GND"}, C1U),
+            ("C20", "1uF 16V X7R U7 OUT", "C0603", 90, 53.58, 47.3, {"1": "3V3", "2": "GND"}, C1U),
+            # U5 EN RC (Espressif Fig 9-1 p.41: R 10k, C 1 uF), right of U7; C12 now the same 1 uF part (Remy 9d)
+            ("R15", "10k EN pull-up", "R0402", 0, 55.4, 46.2, {"1": "ESP_EN", "2": "3V3"}, None),
+            ("C12", "1uF 16V X7R EN", "C0603", 0, 55.9, 47.75, {"1": "ESP_EN", "2": "GND"}, C1U),
+            ]:
+        passive(ref, val, kind, rot, x, y, nets, part)
     # SW1 (r14): IO14 to GND (was unnetted). Not EN: a hold must be readable by firmware; not IO0: holding it at
     # power-up would boot the ROM downloader and the unit would not monitor (Otto: avoid strapping pins).
+    # r15: moved right (top, x 57.5..62.4, y 45.6..49.0) so C16 / C14 / R24 / R25 fit under U6.
     at(fp("Button_Switch_SMD", "SW_SPST_B3U-1000P", "SW1", "SETUP: press = restart, hold 5 s = Wi-Fi setup", 0, 0, 0,
-          {"1": "BTN_SETUP", "2": "GND"}), 41.2, 51.4)
+          {"1": "BTN_SETUP", "2": "GND"}), 57.5, 45.6)
     # J6 Tag-Connect TC2030-IDC-NL, UART0 programming. Pad order is OURS (TC2030 has no fixed signal pinout): the
     # programming adapter must be wired to match (bench item). 1 3V3, 2 GND, 3 U0TXD, 4 U0RXD, 5 ESP_EN, 6 IO0_BOOT.
     at(fp("Connector", "Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical", "J6", "program: 1 3V3 2 GND 3 TX 4 RX 5 EN 6 IO0",
@@ -820,7 +919,7 @@ def build():
               fp("Capacitor_SMD", "C_0402_1005Metric", "C13", "100nF (DNP)", 65.2, 22.0, 0, {"1": "TAMPER", "2": "GND"})):
         f.SetDNP(True); f.SetExcludedFromBOM(True); f.SetExcludedFromPosFiles(True)
         f.Reference().SetLayer(pcbnew.F_Fab)                       # DNP: label on F.Fab, off the pads
-    B.b.FindFootprintByReference("SW1").Reference().SetLayer(pcbnew.F_Fab)   # r14: C14/C16 took its silk room
+    B.b.FindFootprintByReference("SW1").Reference().SetLayer(pcbnew.F_Fab)   # r14/r15: label on F.Fab
     # ---------- bottom: battery and bulk capacitance, low-voltage side only ----------
     # BT1 Keystone 1050 (real footprint, 4 Dec 2026, drawing rev B; was a 52.4 x 18.3 placeholder). Bottom side,
     # long axis along y, centred x 28.95 as before, + end at the top (tab pad y 0.6..7.94), - end at the bottom (tab pad
@@ -835,7 +934,67 @@ def build():
     bt1.SetPosition(P(BTX, BTY)); bt1.SetOrientationDegrees(180); bt1.Flip(bt1.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
     for pd in bt1.Pads():                                   # r14: pad 1 = + end (keystone1050), pad 2 = - end
         if pd.GetNumber() in ("1", "2"): pd.SetNet(B.net("VBAT" if pd.GetNumber() == "1" else "GND"))
-    placeholder(B, "C10", "VBAT bulk >=600uF + 33p/10p/100n/1u (V1.03 p.27)", *C10BOX, bottom=True)
+    placeholder(B, "C10", "MDM_VBAT bulk >=300uF (U9 2 A) else >=600uF + 33p/10p/100n/1u (V1.03 p.27)", *C10BOX,
+                bottom=True)
+    # ---------- r15: battery NTC, modem interface, modem supply, U5 decoupling (all BOTTOM) ----------
+    # TH1 (Tess r14 safety FAIL, Otto item 2): 10k NTC on TS (see U6). Beside BT1's - tab, past the holder body (body ends
+    # y 48.25, tab to 52.97), its GND pad (2, left after the flip) tied to the tab pad by a 1 mm GND track: the cell's
+    # - can -> holder contact -> tab -> copper is the thermal path (the holder floor under the cell is nylon, Keystone
+    # DWG 1050 rev B note 1; whether it is open under the cell is not shown, so nothing is put under the holder). It
+    # reads the cell end-cap / board temperature, not the cell core: bench check the offset (RELEASE.md). Part TBC
+    # (Remy): 10k at 25 C on the 103AT curve, 0603. If the cell becomes a pack with its own NTC (RELEASE.md / report),
+    # TH1 is not fitted and TS goes to the pack's T wire.
+    th1 = passive("TH1", "10k NTC 103AT curve 0603 (part TBC)", "R0603", 0, 33.9, 51.0, {"1": "U6_TS", "2": "GND"},
+                  bottom=True)
+    th1.SetLibDescription("NTC thermistor on the KiCad R_0603 land (part TBC: check its recommended land)")
+    tab = B.padxy(bt1, "2")
+    _track(B, "GND", [B.padxy(th1, "2"), (tab[0] + 2.0, B.padxy(th1, "2")[1])], pcbnew.B_Cu, 1.0)
+    # U8 SN74AXC4T774BQBR level shifter (Remy 9b pick, Otto r15 brief). TI SCES898C: pins Table 4-1 p.3 (BQB column),
+    # land BQB0016A p.34 (4224640/B), built by axc4t774_bqb(). A port = 3V3 (S3), B port = MDM_1V8 (U4.15 VDD_1V8),
+    # OE = GND (enabled, Table 7-1), DIR1/DIR2 = 3V3 (A->B: TX, DTR), DIR3/DIR4 = GND (B->A: RX, STATUS). Either supply
+    # < 100 mV puts both ports in high-Z (p.1), so the S3 cannot back-feed a switched-off modem (pin abs max 2.0 V,
+    # SIMCom V1.03 Table 41 p.56). Bypass 0.1 uF on each supply, "as close to the device as possible" (p.25 8.4.1):
+    # C17 (VCCA), C18 (VCCB). Thermal pad: GND (TI does not state its potential; UNCONFIRMED, GND is the usual choice).
+    u8 = axc4t774_bqb(B, "U8", "SN74AXC4T774BQBR", {
+        "1": "3V3", "2": "3V3", "3": "UART1_TX_3V3", "4": "MDM_DTR_3V3", "5": "UART1_RX_3V3", "6": "MDM_STATUS_3V3",
+        "7": "GND", "8": "GND", "9": "GND", "10": "GND", "11": "MDM_STATUS_1V8", "12": "MDM_TXD_1V8",
+        "13": "MDM_DTR_1V8", "14": "MDM_RXD_1V8", "15": "MDM_1V8", "16": "3V3", "17": "GND"})
+    u8.Flip(u8.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT); u8.SetPosition(P(47.5, 38.4))
+    bom(u8, "Texas Instruments", "SN74AXC4T774BQBR", "not in parts section 9 (Remy)",
+        "https://www.ti.com/lit/ds/symlink/sn74axc4t774.pdf")
+    u8.Reference().SetLayer(pcbnew.B_Fab)
+    for ref, val, kind, rot, x, y, nets, part in [
+            ("C17", "100nF 16V X7R VCCA", "C0402", 0, 46.8, 35.15, {"1": "3V3", "2": "GND"}, C100N),
+            ("C18", "100nF 16V X7R VCCB", "C0402", 0, 46.8, 34.05, {"1": "MDM_1V8", "2": "GND"}, C100N),
+            # U5 3V3: 22 uF + 0.1 uF (Espressif Fig 9-1 p.41), under U5 pins 1-2 (3V3 = pin 2 at 43.5, 27.7, top)
+            ("C21", "22uF 16V X5R U5 3V3", "C0805", 90, 46.78, 30.4, {"1": "3V3", "2": "GND"}, C22U),
+            ("C22", "100nF 16V X7R U5 3V3", "C0402", 90, 48.4, 29.6, {"1": "3V3", "2": "GND"}, C100N),
+            # PWRKEY / RESET drivers (SIMCom V1.03 Fig 10 p.29, Fig 13 p.32): GPIO -> 4.7k -> base, 47k base-emitter
+            ("R20", "4.7k PWRKEY base", "R0402", 0, 51.5, 40.95, {"1": "MDM_PWRKEY_CTL", "2": "Q5_B"},
+             ("YAGEO", "RC0402FR-074K7L", "")),
+            ("R21", "47k PWRKEY B-E", "R0402", 0, 51.5, 41.95, {"1": "Q5_B", "2": "GND"},
+             ("Stackpole", "RMCF0402FT47K0", "")),
+            ("R22", "4.7k RESET base", "R0402", 0, 55.3, 40.95, {"1": "MDM_RESET_CTL", "2": "Q6_B"},
+             ("YAGEO", "RC0402FR-074K7L", "")),
+            ("R23", "47k RESET B-E", "R0402", 0, 55.3, 41.95, {"1": "Q6_B", "2": "GND"},
+             ("Stackpole", "RMCF0402FT47K0", "")),
+            ("R27", "100k MDM_PWR_EN pull-up", "R0402", 0, 46.8, 41.5, {"1": "MDM_PWR_EN", "2": "3V3"}, None),
+            ]:
+        passive(ref, val, kind, rot, x, y, nets, part, bottom=True)
+    # Q5 / Q6 onsemi MMBT3904LT1G, SOT-23 pins 1 B, 2 E, 3 C (datasheet Rev. 15 p.1, "SOT-23 (TO-236) CASE 318 STYLE 6")
+    for ref, x, base, coll in (("Q5", 52.35, "Q5_B", "MDM_PWRKEY"), ("Q6", 56.1, "Q6_B", "MDM_RESET")):
+        q = fp("Package_TO_SOT_SMD", "SOT-23", ref, "MMBT3904LT1G", x, 38.45, 90, {"1": base, "2": "GND", "3": coll})
+        q.Flip(q.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT); q.SetPosition(P(x, 38.45))
+        q.Reference().SetLayer(pcbnew.B_Fab)
+        bom(q, "onsemi", "MMBT3904LT1G", "not in parts section 9 (Remy)",
+            "https://www.onsemi.com/pdf/datasheet/mmbt3904lt1-d.pdf")
+    # U9 MODEM SUPPLY (r15 topology, Otto item 3): PLACEHOLDER, part TBC (Remy). Needs: VIN = VSYS 3.0..5.6 V (OUT =
+    # VBAT - Q2 drop on battery; VO(REG) max 5.6 V, SLUS810N p.12), abs max >= 6 V; VOUT 3.8 V (SIMCom 3.4-4.2 V, typ
+    # 3.8, Table 42 p.56); 2 A peak (p.26); EN pin = MDM_PWR_EN (p.27). A buck-boost, because on battery VIN falls below
+    # 3.8 V. Watch: peaks drawn through the charger's BAT FET in supplement mode (VDO(BAT-OUT) 100 mV max at 1 A, short
+    # circuit trip VO(SC2) 200 mV min after 250 us, p.12): above ~2 A from the cell the BQ24079 can cut OUT. The
+    # MDM_VBAT bulk (C10) must carry the peaks; bench check in RELEASE.md.
+    placeholder(B, "U9", "modem VBAT 3.8V >=2A pk buck-boost, EN=IO18 (TBC)", 47.0, 43.0, 10.8, 7.6, bottom=True)
     v_b, i_b, v_e, i_e = ps1_drop(route_ps1(B))
     ps2_budget(i_b, i_e)
 
@@ -867,8 +1026,8 @@ def build():
     for k, line in enumerate(FAB_NOTES):                             # fab notes, below the board outline
         t = B.text(line, 0.0, H + 2.5 + 1.6 * k, 1.0, pcbnew.Cmts_User)
         t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
-    B.text("LV", 58.6, 47.6, 1.0, pcbnew.F_SilkS, bold=True)
-    B.text("OSCAR-4G rev G  PLACEMENT ONLY", 47.0, 39.0, 0.9, pcbnew.B_SilkS)   # r13: off L1 / the PS1 loop
+    B.text("LV", 65.6, 47.4, 1.0, pcbnew.F_SilkS, bold=True)                  # r15: SW1 took its old place
+    B.text("OSCAR-4G rev G  PLACEMENT ONLY", 24.5, 27.0, 0.9, pcbnew.B_SilkS, angle=90)   # r15: over BT1 (U8/Q5 took y 39)
     B.b.Save(PCB)
     print("saved", PCB)
     if "--pinmap" in sys.argv:                                     # the DESIGN.md table, printed from S3_PINS
