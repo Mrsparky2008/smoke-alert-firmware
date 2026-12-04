@@ -338,6 +338,7 @@ Rules: ADC only on ADC1 (IO1-IO10); no strapping pins (IO0/3/45/46) except IO0 f
 unused; IO35-37 unused (octal PSRAM on R8 modules). The table is printed from `S3_PINS` in `pcb/rev-G/build.py`
 (`build.py --pinmap`), and every net in it is on the board.
 **Round 15 (4 Dec 2026):** the microphone is removed from rev G completely (Steven): no footprint, IO11-13 free.
+**Round 16 (4 Dec 2026, Steven):** cell = Tadiran TLI-1530A sealed pack (protection, 10k NTC, keyed 3-pin lead) on J7 (JST XH, 1 BAT+ 2 BAT- 3 NTC); BT1 holder removed, TH1 DNP; U6 /CE on IO11 (`CHG_CE`); RILIM 5.62k approved. Firmware TODO (rev G port, not the prototype): IO11 HIGH for the length of every remote test, LOW otherwise; on boot leave it LOW. Charger swap pending (BQ24079 charges at ~200 mA, cell limit 50 mA).
 New pins: IO2 `CHG_STAT` (charger /CHG), IO8 `PGOOD_STAT` (charger /PGOOD), IO18 `MDM_PWR_EN` (modem supply enable).
 
 | Module pin | GPIO | Net | Function |
@@ -356,6 +357,7 @@ New pins: IO2 `CHG_STAT` (charger /CHG), IO8 `PGOOD_STAT` (charger /PGOOD), IO18
 | 12 | IO8 | `PGOOD_STAT` | U6 /PGOOD (open drain, LOW = valid input), R25 100k to 3V3 (SLUS810N p.8, r15) |
 | 17 | IO9 | `BATT_SENSE` | battery ADC1_CH8: VBAT -> R8 100k -> IO9 -> R10 100k -> GND (x2, as the prototype) |
 | 18 | IO10 | `MAINS_SENSE` | mains ADC1_CH9: 5V_IN -> R6 10k -> IO10 -> R7 10k -> GND (as rev F / opto board) |
+| 19 | IO11 | `CHG_CE` | U6 /CE (r16, Steven 4 Dec 2026): LOW = charging enabled, HIGH = charging off (OUT and supplement stay on, SLUS810N p.8); R28 100k pull-down so charging is on while the S3 is in reset; firmware drives it HIGH for the length of a remote test |
 | 22 | IO14 | `BTN_SETUP` | SW1 to GND, internal pull-up; short press = restart, hold 5 s = Wi-Fi setup (firmware) |
 | 23 | IO21 | `IO21` | TEST_EN: R14 100R -> Q3 gate, R13 100k pull-down (kept from r9) |
 | 27 | IO0 | `IO0_BOOT` | strapping: programming only, J6 pin 6 (internal weak pull-up = SPI boot, Table 4-1) |
@@ -366,7 +368,7 @@ New pins: IO2 `CHG_STAT` (charger /CHG), IO8 `PGOOD_STAT` (charger /PGOOD), IO18
 | 39 | IO1 | `TAMPER` | RESERVED tamper switch SW2 (DNP), R16 10k pull-up + C13 100 nF (DNP) |
 | 40 | GND | `GND` | ground |
 | 41 | EPAD | `GND` | ground (exposed pad) |
-Unused: 19-21 IO11-13 (freed r15: microphone removed, Steven 4 Dec 2026), 24 IO47, 25 IO48, 31 IO38, 32-34 IO39-41 (JTAG pads, free while JTAG is on USB); not used on purpose: 13/14 IO19/20 (USB), 15 IO3, 16 IO46, 26 IO45 (strapping, left at their internal defaults), 28-30 IO35-37 (octal PSRAM on R8 modules)
+Unused: 20-21 IO12-13 (freed r15: microphone removed, Steven 4 Dec 2026; IO11 = CHG_CE since r16), 24 IO47, 25 IO48, 31 IO38, 32-34 IO39-41 (JTAG pads, free while JTAG is on USB); not used on purpose: 13/14 IO19/20 (USB), 15 IO3, 16 IO46, 26 IO45 (strapping, left at their internal defaults), 28-30 IO35-37 (octal PSRAM on R8 modules)
 
 **Modem side (A7670SA, SIMCom Hardware Design V1.03 Table 3 p.15, Table 7 p.18-22):** U4.9 TXD, U4.10 RXD, U4.3 DTR
 and U4.66 STATUS are **1.8 V** (p.19, p.22); the S3 needs 2.48 V for a HIGH (Table 6-3), so they go through a

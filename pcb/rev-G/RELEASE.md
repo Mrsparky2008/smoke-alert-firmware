@@ -61,8 +61,8 @@ KiCad 10: `K="C:/Users/ssuka/AppData/Local/Programs/KiCad/10.0/bin"`, run from `
   (MDS01-N p.3). Calc (build.py ps1_drop, r14: routed copper 114.2 mm, +20 % on F2 and Q3, PS1 as constant power):
   4.588 V at 270 mA for the fault bound (MDS01L-05N full load, only with R5 and D3 shorted and I shorted to N),
   4.785 V at 56 mA for the R5-limited estimate.
-- **PS2 total in a test (r15 calc, build.py ps2_budget): RILIM = 5.62k is the DEFAULT on the board, PENDING
-  STEVEN'S OK** (r14 was 4.99k: 620 mA at the fault bound, over 600). With 5.62k 1 %: charger input limit 234-309 mA
+- **PS2 total in a test (r15 calc, build.py ps2_budget): RILIM = 5.62k, APPROVED by Steven 4 Dec 2026 (r16)**
+  (r14 was 4.99k: 620 mA at the fault bound, over 600). With 5.62k 1 %: charger input limit 234-309 mA
   (KILIM 1330-1720, SLUS810N p.12); + PS1 = 581 mA at the fault bound, 367 mA at the estimate. Cost: the charger
   gets up to ~40 mA less input than with 4.99k (charging a little slower when the ESP32 / modem are busy).
   Measure the real total with the item above.
@@ -71,15 +71,27 @@ KiCad 10: `K="C:/Users/ssuka/AppData/Local/Programs/KiCad/10.0/bin"`, run from `
   over) and 581 mA (fault bound) for up to 30 s. The overload trip is 105-260 % of rated power (p.2), so it would not
   trip; the 85 C limit is a thermal one. Realistic load: unknown until measured (SIMCom gives no idle figure, Table
   46 p.59 "TBD"). What to do: (1) get the box's real maximum ambient (UNCONFIRMED; Cora / install location); (2) if it
-  can pass 70 C, give the S3 control of U6 /CE (now tied to GND; CE high stops charging, OUT and supplement stay on,
-  SLUS810N p.8) and stop charging for the length of a test (cuts up to ~200 mA); (3) measure 5V_IN current hot.
+  can pass 70 C, U6 /CE is on IO11 since r16 (CHG_CE, R28 100k pull-down; CE high stops charging, OUT and
+  supplement stay on, SLUS810N p.8): firmware stops charging for the length of every remote test (Steven, 4 Dec 2026); (3) measure 5V_IN current hot.
 - **Charge termination with the modem off the cell (r15 topology):** with a full cell and the modem registered,
   log CHG_STAT (IO2): it must go high-Z (done) and never blink at 2 Hz (safety-timer fault, Table 9-2 p.28). Repeat
   with the modem transmitting.
-- **TH1 cell temperature (r15):** TH1 reads the - tab copper, not the cell core. Tape a thermocouple to the cell
-  can, heat the box (oven / hot air) from 25 to 55 C and cool to 0 C: record TH1's trip points (TS volts on U6.1,
-  charging stops at VHOT 300 mV / VCOLD 2.1 V, p.13) against the cell temperature. Accept if charging stops before
-  the cell passes 50 C and does not start below 0 C (+/-3 C, the NTC part's own tolerance to be added once chosen).
+- **Pack NTC (r16, replaces the r15 TH1 item; TH1 is DNP):** the Tadiran TLI-1530A pack carries the 10k NTC on J7.3,
+  its other end on J7.2 (BAT-). Before fitting a pack: (1) ohm out the pack lead: J7.1 BAT+, J7.2 BAT-, J7.3 NTC, and
+  the NTC reads about 10k to BAT- at room temperature; (2) confirm with the pack maker that the NTC returns to the
+  pack's OUTPUT minus (after the protection FETs), not the cell minus: if it returns to the cell minus, TS loses its
+  reference when the protection opens. Then heat / cool the pack (25 -> 55 C, then 0 C) with a thermocouple on the
+  cell: charging must stop before 50 C and not start below 0 C (VHOT 300 mV / VCOLD 2.1 V at TS, SLUS810N p.13, BQ24079
+  values: re-do against the replacement charger's datasheet once Remy's parts section 10 names it).
+- **Charge current vs the cell (r16, OPEN):** the TLI-1530A allows at most 50 mA charge below 50 C and 25 mA up to
+  85 C (figures from Otto's brief of Steven's decision, 4 Dec 2026; Tadiran datasheet not yet read by mason:
+  unconfirmed until Remy's section 10 cites it). The board still has the BQ24079 with
+  RISET 4.42k = 180-221 mA (p.13): NOT SAFE FOR THIS CELL. No pack is to be connected to a rev G board until the
+  charger is swapped (Remy section 10) or RISET is shown to give <= 50 mA in that part's own datasheet.
+- **Pack discharge vs modem peaks (r16, OPEN):** on battery the modem's ~2 A peaks (SIMCom V1.03 p.26) come from the
+  pack through J7 (JST XH: 3 A with AWG 22, JST XH product page). The TLI-1530A's pulse rating and the pack
+  protection's over-current trip must both exceed U9's input peak (Remy / pack maker). Scope J7.1 on the first
+  board during registration on the pack alone.
 - **Modem supply U9 (r15, part TBC):** scope MDM_VBAT at U4.55-57 during registration and a data burst, on mains and on
   the cell alone: >= 3.4 V at all times, drop <= 300 mV (SIMCom V1.03 p.26-27). On the cell, also scope OUT vs BAT:
   if BAT - OUT exceeds 200 mV for > 250 us the BQ24079 cuts OUT (supplement-mode short-circuit, VO(SC2) 200 mV min,

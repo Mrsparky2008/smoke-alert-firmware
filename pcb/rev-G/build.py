@@ -5,14 +5,19 @@
 Status 4 Dec 2026 (mason, round 15): concept placement for review. r15: microphone removed (IO11-13 free); TS on a
 10k NTC (TH1); U6 /CHG -> IO2, /PGOOD -> IO8, TMR resistor; modem VBAT moved off the cell onto MDM_VBAT (U9 regulator
 placeholder from VSYS, EN IO18); modem level shifter U8 + PWRKEY/RESET NPNs Q5/Q6 placed (Remy section 9); C14-C16,
-U7 / U5 decoupling parts chosen; RILIM 5.62k (pending Steven). Real footprints are from the KiCad 10 library, except two
-built here from the maker's drawings:
+U7 / U5 decoupling parts chosen; RILIM 5.62k (pending Steven).
+r16 (4 Dec 2026, Steven's decisions via Otto): cell = Tadiran TLI-1530A as a sealed PACK (protection, 10k NTC inside,
+keyed 3-pin lead), no holder on the board: BT1 REMOVED, J7 JST XH 3-pin side-entry SMT header (1 BAT+, 2 BAT-,
+3 NTC) on the bottom; TH1 not fitted (DNP); U6 /CE on IO11 (CHG_CE, R28 100k pull-down = charging by default; the S3
+pauses charging during a remote test); RILIM 5.62k APPROVED. The charger IC is still the BQ24079, set to 180-221 mA (RISET
+4.42k, SLUS810N p.13), over the TLI-1530A's 50 mA limit: swap pending Remy's parts section 10. NO PACK ON THIS BOARD.
+Real footprints are from the KiCad 10 library, except two built here from the maker's drawings:
   U4 A7670SA: SIMCom A7672X/A7670X Series Hardware Design V1.03 (2022-11-02) Fig 4 p.24 + Fig 2 p.14, 124 pads
      (was a 24 x 24 placeholder citing V1.00, whose 88-pin pattern is superseded). Now on the BOTTOM: see U4 below.
   PS1 MDS01L-05N: Mean Well MDS01-N spec 2024-08-12 p.4 (pins 1, 2, 5, 7; 2.54 grid; 0.8 holes)
   U6 BQ24079: TI RGT0016C, SLUS810N p.52-54 (4222419/E); U7 TLV75733P: KiCad SOT-23-5. PROPOSED parts (4 Dec
      2026); passives placed r14 / r15
-  BT1 Keystone 1050 SMT holder: Keystone DWG 1050 rev B (pads 7.34 x 6.35, 52.37 over pads, 1.98 peg hole)
+  (r16: BT1 Keystone 1050 holder removed; keystone1050() is kept below for reference only, not placed)
   F2 Littelfuse 0468.500NR: 468 Series datasheet rev 05/22/15 p.3 (IR-reflow pads 1.14 x 2.03, 3.81 over both)
   L1 Bourns SRN5040-470M: SRN5040 datasheet REV. 08/17 p.1 (pads 1.5 x 4.0, 5.1 over both); C11 Murata
      GRM21BR61E106KA73L on KiCad C_0805_2012Metric. F2 / C11 / L1 carry BOM fields (Manufacturer, MPN, DigiKey)
@@ -64,7 +69,7 @@ FAB_NOTES = [                   # fabrication notes, printed on the board (Cmts.
 U4X, U4Y = 41.0, 2.5            # A7670SA body top-left (bottom side, seen from above); keep-out box 39..67 x 0.5..28.5
 J4XY = (53.2, 29.0)             # U.FL courtyard top-left, bottom side, next to RF_ANT (pad 60), clear of U5's EP vias
 C10BOX = (58.0, 29.0, 9.0, 20.0)  # bulk VBAT capacitors, bottom side, next to VBAT pads 55-57
-BTX, BTY = BX2 + 0.8 + 18.29 / 2, 0.6 + 52.37 / 2   # BT1 holder centre (bottom side): x 28.945, tab tips y 0.6..52.97
+J7XY = (31.6, 47.5)             # r16: battery-pack header J7 origin (bottom side); courtyard x 24.5..38.7, y 41.5..53.5
 
 
 # ESP32-S3-WROOM-1U PIN MAP (r14, Tess r13 / Otto item 2). Source: Espressif ESP32-S3-WROOM-1/1U datasheet v1.8,
@@ -88,6 +93,9 @@ S3_PINS = [
     (9, "IO16", "MDM_RESET_CTL", "modem RESET: HIGH turns on Q6 MMBT3904 (R22 4.7k base, R23 47k B-E) that pulls U4.16 low (p.18, Fig 13 p.32)"),
     (10, "IO17", "ALARM_IN", "alarm opto U1.5, R3 10k pull-up to 3V3, LOW = alarm"),
     (17, "IO9", "BATT_SENSE", "battery ADC1_CH8: VBAT -> R8 100k -> IO9 -> R10 100k -> GND (x2, as the prototype)"),
+    (19, "IO11", "CHG_CE", "U6 /CE (r16, Steven 4 Dec 2026): LOW = charging enabled, HIGH = charging off (OUT and "
+                           "supplement stay on, SLUS810N p.8); R28 100k pull-down so charging is on while the S3 is in "
+                           "reset; firmware drives it HIGH for the length of a remote test"),
     (18, "IO10", "MAINS_SENSE", "mains ADC1_CH9: 5V_IN -> R6 10k -> IO10 -> R7 10k -> GND (as rev F / opto board)"),
     (22, "IO14", "BTN_SETUP", "SW1 to GND, internal pull-up; short press = restart, hold 5 s = Wi-Fi setup (firmware)"),
     (23, "IO21", "IO21", "TEST_EN: R14 100R -> Q3 gate, R13 100k pull-down (kept from r9)"),
@@ -99,7 +107,7 @@ S3_PINS = [
                             "(SLUS810N p.8, Table 9-2 p.28, r15)"),
     (39, "IO1", "TAMPER", "RESERVED tamper switch SW2 (DNP), R16 10k pull-up + C13 100 nF (DNP)"),
 ]
-S3_UNUSED = ("19-21 IO11-13 (freed r15: microphone removed, Steven 4 Dec 2026), 24 IO47, 25 IO48, 31 IO38, "
+S3_UNUSED = ("20-21 IO12-13 (freed r15: microphone removed, Steven 4 Dec 2026; IO11 = CHG_CE since r16), 24 IO47, 25 IO48, 31 IO38, "
              "32-34 IO39-41 (JTAG pads, free while JTAG is on USB); not used on purpose: 13/14 IO19/20 (USB), 15 IO3, 16 IO46, 26 IO45 (strapping, "
              "left at their internal defaults), 28-30 IO35-37 (octal PSRAM on R8 modules)")
 # A7670SA side (SIMCom A7672X/A7670X Hardware Design V1.03 Table 3 p.15, Table 7 p.18-22). UART/DTR/STATUS are 1.8 V
@@ -605,8 +613,8 @@ def ps1_drop(length):
 
 # r14 (Otto item 1, Tess r13): BQ24079 input current limit. ILIM resistor mode (EN2 = HI, EN1 = LO, SLUS810N Table 7-2
 # p.9); KILIM 1330 / 1525 / 1720 A.ohm for ILIM 200-500 mA (p.12). RILIM range 1.1k-8k (p.10).
-RILIM = 5620.0                       # ohm, 1 %. r15 DEFAULT 5.62k (Otto): 581 mA at the PS1 fault bound. PENDING Steven's OK
-                                     # (RELEASE.md); r14 was 4.99k (620 mA, over 600). YAGEO RC0402FR-075K62L (Remy 9e).
+RILIM = 5620.0                       # ohm, 1 %: 581 mA at the PS1 fault bound. APPROVED by Steven 4 Dec 2026 (r16; r15 default)
+                                     # r14 was 4.99k (620 mA, over 600). YAGEO RC0402FR-075K62L (Remy 9e).
 RISET = 4420.0                       # ohm, 1 %: ICHG = KISET / RISET = 797 / 890 / 975 -> 180 / 201 / 221 mA (p.13); cell TBC
 
 
@@ -817,7 +825,7 @@ def build():
     # NETS (SLUS810N Table 7-1 p.8-9, '75/'79 column, RGT pin numbers; Fig 7-3 p.8 pin layout):
     #   13 IN = VBUS (after the U3/Q4 ideal diode), C14 1 uF to GND ("1 uF to 10 uF", p.8)
     #   10, 11 OUT = VSYS (system rail: U7, U9, LEDs), C15 22 uF ("4.7 uF to 47 uF", p.8)
-    #   2, 3 BAT = VBAT (BT1 +, battery sense), C16 22 uF ("4.7 uF to 47 uF", p.8)
+    #   2, 3 BAT = VBAT (J7.1 pack BAT+ since r16, battery sense), C16 22 uF ("4.7 uF to 47 uF", p.8)
     #   5 EN2 = VBUS, tied HIGH, 6 EN1 = GND, tied LOW -> ILIM resistor mode (Table 7-2 p.9). FIXED LEVELS, never a GPIO.
     #     EN2 on IN (not OUT): high exactly when an input exists, no start-up pass through USB100. EN pins abs max 7 V
     #     (p.10); IN can reach at most IRM-03-5 over-voltage 6.8 V (IRM-03-SPEC p.2, 5.2-6.8 V) before the IRM shuts.
@@ -825,9 +833,12 @@ def build():
     #   16 ISET: R18 RISET to GND (value: RISET above; cell not chosen, 200 mA nominal is <= 0.5 C for any >= 400 mAh cell)
     #   1 TS: TH1 10k NTC (103AT curve) to GND, r15 (Tess r14 safety FAIL on the fixed 10k): INTC 72/75/78 uA, VHOT
     #     270/300/330 mV, VCOLD 2000/2100/2200 mV (p.13) = charging only between 0 C and 50 C, 3 C hysteresis (p.14
-    #     note 1; "allowed temperature range for 103AT-2 type thermistor is 0 C to 50 C", p.30). TH1 sits on the BOTTOM
-    #     beside BT1's - tab, its GND pad joined to the tab pad by a 1 mm track (the cell's - can is the thermal path).
-    #   4 /CE = GND (charging enabled, p.8); 15 SYSOFF = GND ("low for normal operation, do not leave unconnected", p.8)
+    #     note 1; "allowed temperature range for 103AT-2 type thermistor is 0 C to 50 C", p.30). r16: the NTC is IN THE
+    #     PACK (Steven 4 Dec 2026): TS -> J7.3, the NTC's other end on J7.2 BAT- = GND. TH1 kept as a DNP footprint.
+    #   4 /CE = CHG_CE -> IO11 (r16, Steven 4 Dec 2026), R28 100k to GND: LOW = charging enabled (p.8), so charging runs
+    #     while the S3 is in reset or unprogrammed; HIGH stops charging only (OUT and supplement stay on, p.8).
+    #     Toggling CE also clears a latched safety-timer fault (p.28).
+    #   15 SYSOFF = GND ("low for normal operation, do not leave unconnected", p.8)
     #   9 /CHG = CHG_STAT -> IO2, R24 100k to 3V3 ("1k-100k", p.8): LOW charging, 2 Hz safety-timer fault (Table 9-2)
     #   7 /PGOOD = PGOOD_STAT -> IO8, R25 100k to 3V3 ("1-k to 100-k", p.8): LOW = valid input (Table 9-1)
     #   14 TMR: R26 to GND (p.9: "18-k to 72-k ... to program the timers"; TMR to VSS would DISABLE them, never).
@@ -836,7 +847,7 @@ def build():
     #     minimum ICHG 180 mA (5.6 h CC + taper) finishes inside the MINIMUM timer; re-size when the cell is chosen.
     #   8 VSS and 17 thermal pad = GND (p.9).
     u6 = rgt0016c(B, "U6", "BQ24079RGT (proposed)"); at(u6, 41.2, 45.8)
-    U6_NETS = {"1": "U6_TS", "2": "VBAT", "3": "VBAT", "4": "GND", "5": "VBUS", "6": "GND", "7": "PGOOD_STAT",
+    U6_NETS = {"1": "U6_TS", "2": "VBAT", "3": "VBAT", "4": "CHG_CE", "5": "VBUS", "6": "GND", "7": "PGOOD_STAT",
                "8": "GND", "9": "CHG_STAT", "10": "VSYS", "11": "VSYS", "12": "U6_ILIM", "13": "VBUS", "14": "U6_TMR",
                "15": "GND", "16": "U6_ISET", "17": "GND"}
     for pd in u6.Pads():
@@ -921,34 +932,31 @@ def build():
         f.Reference().SetLayer(pcbnew.F_Fab)                       # DNP: label on F.Fab, off the pads
     B.b.FindFootprintByReference("SW1").Reference().SetLayer(pcbnew.F_Fab)   # r14/r15: label on F.Fab
     # ---------- bottom: battery and bulk capacitance, low-voltage side only ----------
-    # BT1 Keystone 1050 (real footprint, 4 Dec 2026, drawing rev B; was a 52.4 x 18.3 placeholder). Bottom side,
-    # long axis along y, centred x 28.95 as before, + end at the top (tab pad y 0.6..7.94), - end at the bottom (tab pad
-    # to y 52.97). Turned 180 so the 1.98 peg hole lands at (20.85, 7.94), under PS2's body on top; unturned it would
-    # land at (37.05, 45.63), inside the nano-SIM connector J5. PS2 STRADDLES the barrier (mains input pads x 10.7-12.7,
-    # output x 39.4-41.4); the nearest top copper to the hole is PS2 pin 3 = AC/N (mains), 7.12 mm from the hole edge.
-    # Cora (compliance/register.md S12, 4 Dec 2026): acceptable ONLY as an unplated hole with no copper ring, outside the
-    # 13-19 keep-out (hole edge x 19.86). keystone1050() makes it NPTH with pad size = drill (no ring): keep it so.
-    # Only the 6.35 mm tab reaches past the body end (body ends y 48.25), so PS1's through-hole pins 1, 2 (bottom pad
-    # copper x 19.16..23.0, from y 52.75) sit in the free strip beside the tab: clear of the courtyard.
-    bt1 = keystone1050(B, "BT1", "Keystone 1050 (16340/CR123A)")
-    bt1.SetPosition(P(BTX, BTY)); bt1.SetOrientationDegrees(180); bt1.Flip(bt1.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
-    for pd in bt1.Pads():                                   # r14: pad 1 = + end (keystone1050), pad 2 = - end
-        if pd.GetNumber() in ("1", "2"): pd.SetNet(B.net("VBAT" if pd.GetNumber() == "1" else "GND"))
+    # (BT1 Keystone 1050 holder, r4-r15, removed r16; its history is in build.py.bak-2026-12-04-otto-16.)
+    # r16 (Steven 4 Dec 2026): BT1 and its holder REMOVED. The cell is a Tadiran TLI-1530A sealed pack (protection, 10k
+    # NTC inside, keyed 3-pin lead) on J7. J7 = JST XH 3-pin, 2.5 mm pitch, side-entry SMT header S3B-XH-SM4-TB on the
+    # BOTTOM, opening towards the board's bottom edge (+y), pads at the back. Footprint: KiCad 10 library
+    # JST_XH_S3B-XH-SM4-TB_1x03-1MP_P2.50mm_Horizontal (descr cites https://www.jst-mfg.com/product/pdf/eng/eXH.pdf);
+    # its land is NOT yet re-checked against JST's drawing (the PDF's text layer is not machine-readable here): UNCONFIRMED.
+    # XH ratings (JST XH product page https://www.jst-mfg.com/product/detail_e.php?series=277, read 4 Dec 2026):
+    # 3 A AC/DC with AWG #22, 250 V AC/DC, -25 to +85 C including temperature rise, wire AWG #30-#22. Keyed housing.
+    # Pins: 1 BAT+ (VBAT), 2 BAT- (GND), 3 NTC (U6_TS; the NTC's other end on BAT- inside the pack). Mounting pads MP =
+    # GND (no floating copper). Placed between the PS1_RTN column (x 23.4) and the GND column (x 38.9), above the PS1
+    # loop runs (y 53.70 / 54.55); its narrow back clears the GND via at (24.6, 43.15). Height: unconfirmed (BT1 was 18.1).
+    j7 = fp("Connector_JST", "JST_XH_S3B-XH-SM4-TB_1x03-1MP_P2.50mm_Horizontal", "J7",
+            "battery pack: 1 BAT+ 2 BAT- 3 NTC", J7XY[0], J7XY[1], 0, {"1": "VBAT", "2": "GND", "3": "U6_TS", "MP": "GND"})
+    j7.Flip(j7.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT); j7.SetPosition(P(*J7XY))
+    j7.Reference().SetLayer(pcbnew.B_Fab)
+    bom(j7, "JST", "S3B-XH-SM4-TB", "not checked (Remy)", "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf")
     placeholder(B, "C10", "MDM_VBAT bulk >=300uF (U9 2 A) else >=600uF + 33p/10p/100n/1u (V1.03 p.27)", *C10BOX,
                 bottom=True)
     # ---------- r15: battery NTC, modem interface, modem supply, U5 decoupling (all BOTTOM) ----------
-    # TH1 (Tess r14 safety FAIL, Otto item 2): 10k NTC on TS (see U6). Beside BT1's - tab, past the holder body (body ends
-    # y 48.25, tab to 52.97), its GND pad (2, left after the flip) tied to the tab pad by a 1 mm GND track: the cell's
-    # - can -> holder contact -> tab -> copper is the thermal path (the holder floor under the cell is nylon, Keystone
-    # DWG 1050 rev B note 1; whether it is open under the cell is not shown, so nothing is put under the holder). It
-    # reads the cell end-cap / board temperature, not the cell core: bench check the offset (RELEASE.md). Part TBC
-    # (Remy): 10k at 25 C on the 103AT curve, 0603. If the cell becomes a pack with its own NTC (RELEASE.md / report),
-    # TH1 is not fitted and TS goes to the pack's T wire.
-    th1 = passive("TH1", "10k NTC 103AT curve 0603 (part TBC)", "R0603", 0, 33.9, 51.0, {"1": "U6_TS", "2": "GND"},
-                  bottom=True)
-    th1.SetLibDescription("NTC thermistor on the KiCad R_0603 land (part TBC: check its recommended land)")
-    tab = B.padxy(bt1, "2")
-    _track(B, "GND", [B.padxy(th1, "2"), (tab[0] + 2.0, B.padxy(th1, "2")[1])], pcbnew.B_Cu, 1.0)
+    # TH1 (r15, Tess r14 safety FAIL): a board NTC beside BT1's - tab. r16: the NTC is in the pack (J7.3), so TH1 is
+    # NOT FITTED (DNP). Never fit it with a pack: in parallel with the pack's NTC it halves the TS resistance and shifts
+    # both trip points, so charging would stop well below 50 C. Footprint kept beside J7 for a bare-cell fallback only.
+    th1 = passive("TH1", "DNP (NTC in pack, J7.3)", "R0603", 0, 31.6, 40.0, {"1": "U6_TS", "2": "GND"}, bottom=True)
+    th1.SetLibDescription("NTC thermistor on the KiCad R_0603 land, DNP: the pack carries the NTC (r16)")
+    th1.SetDNP(True); th1.SetExcludedFromBOM(True); th1.SetExcludedFromPosFiles(True)
     # U8 SN74AXC4T774BQBR level shifter (Remy 9b pick, Otto r15 brief). TI SCES898C: pins Table 4-1 p.3 (BQB column),
     # land BQB0016A p.34 (4224640/B), built by axc4t774_bqb(). A port = 3V3 (S3), B port = MDM_1V8 (U4.15 VDD_1V8),
     # OE = GND (enabled, Table 7-1), DIR1/DIR2 = 3V3 (A->B: TX, DTR), DIR3/DIR4 = GND (B->A: RX, STATUS). Either supply
@@ -979,6 +987,9 @@ def build():
             ("R23", "47k RESET B-E", "R0402", 0, 55.3, 41.95, {"1": "Q6_B", "2": "GND"},
              ("Stackpole", "RMCF0402FT47K0", "")),
             ("R27", "100k MDM_PWR_EN pull-up", "R0402", 0, 46.8, 41.5, {"1": "MDM_PWR_EN", "2": "3V3"}, None),
+            # r16: U6 /CE pull-down (charging on by default). BOTTOM under U6 pin 4 (no room on top: J5 ends x 41.0),
+            # in the free pocket between the GND column (x 38.9) and C11 / F2 (x >= 40.9), below the 5V_IN turn (y 42.6)
+            ("R28", "100k CHG_CE pull-down", "R0402", 90, 40.0, 45.0, {"1": "CHG_CE", "2": "GND"}, None),
             ]:
         passive(ref, val, kind, rot, x, y, nets, part, bottom=True)
     # Q5 / Q6 onsemi MMBT3904LT1G, SOT-23 pins 1 B, 2 E, 3 C (datasheet Rev. 15 p.1, "SOT-23 (TO-236) CASE 318 STYLE 6")
