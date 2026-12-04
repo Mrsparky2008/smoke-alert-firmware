@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oscar-4G opto board rev B - build sheet</title>
+<style>
+  @page { size: A4; margin: 7mm 9mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 8pt; color: #111; margin: 0; line-height: 1.2; }
+  h1 { font-size: 14pt; margin: 0; }
+  .sub { color: #444; font-size: 8.4pt; margin: 1mm 0 2.5mm; }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #111; padding-bottom: 1.5mm; margin-bottom: 2mm; }
+  .sn { border: 1.5px solid #111; padding: 2mm 3mm; font-weight: 600; min-width: 48mm; }
+  h2 { font-size: 9.6pt; margin: 1.8mm 0 .8mm; text-transform: uppercase; letter-spacing: .04em; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #999; padding: .6mm 1.2mm; vertical-align: top; text-align: left; }
+  th { background: #e9e9e9; font-size: 8pt; }
+  td.c { text-align: center; }
+  td.tick { width: 6mm; }
+  .way { font-weight: 600; }
+  .band { display: inline-block; width: 3.2mm; height: 3.2mm; border: 1px solid #555; vertical-align: -0.5mm; margin-right: .4mm; }
+  .bk { background: #000; } .bn { background: #7b3f00; } .rd { background: #d00; }
+  .danger { border: 2px solid #c00; padding: 1.5mm 2.5mm; margin-top: 2mm; }
+  .danger b { color: #c00; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  ol, ul { margin: 0; padding-left: 4.5mm; }
+  li { margin: .2mm 0; }
+  .small { font-size: 7.8pt; color: #333; }
+  .pins td, .pins th { padding: .3mm 1.2mm; font-size: 7.6pt; }
+</style>
+</head>
+<body>
+
+<div class="head">
+  <div>
+    <h1>Oscar-4G opto board, rev B: build sheet</h1>
+    <div class="sub">Test boards only: bench, own sites and demo units, never customers' homes. Printed silkscreen: "OSCAR-4G OPTO rev B".</div>
+  </div>
+  <div class="sn">S/N: ____________<br><span class="small">Built by / date: ___________</span></div>
+</div>
+
+<h2>Parts, values and which way they go</h2>
+<table>
+  <tr><th>Ref</th><th>Part / value</th><th>How to recognise it</th><th>Which way</th><th class="c">Qty</th><th class="c">✓</th></tr>
+  <tr><td>R1 R3 R6<br>R7 R8 R9</td><td>10 kΩ ¼ W 1 %</td><td><span class="band bn"></span><span class="band bk"></span><span class="band bk"></span><span class="band rd"></span><span class="band bn"></span> brown-black-black-red-brown</td><td>Either way</td><td class="c">6</td><td class="tick"></td></tr>
+  <tr><td>R2 R5</td><td>220 Ω ¼ W 1 %</td><td><span class="band rd"></span><span class="band rd"></span><span class="band bk"></span><span class="band bk"></span><span class="band bn"></span> red-red-black-black-brown</td><td>Either way</td><td class="c">2</td><td class="tick"></td></tr>
+  <tr><td>R4</td><td>1 kΩ ¼ W 1 %</td><td><span class="band bn"></span><span class="band bk"></span><span class="band bk"></span><span class="band bn"></span><span class="band bn"></span> brown-black-black-brown-brown</td><td>Either way</td><td class="c">1</td><td class="tick"></td></tr>
+  <tr><td>D1</td><td>1N4004 rectifier</td><td>Black body, <b>silver/grey band</b> at one end</td><td class="way">Band to the square pad marked K</td><td class="c">1</td><td class="tick"></td></tr>
+  <tr><td>D3</td><td>1N5819 Schottky</td><td>Black body, silver/grey band</td><td class="way">Band to the square pad marked K</td><td class="c">1</td><td class="tick"></td></tr>
+  <tr><td>D2</td><td>1N5820 Schottky 3 A</td><td>Big black body (DO-201AD), silver/grey band</td><td class="way">Band to the square pad marked K</td><td class="c">1</td><td class="tick"></td></tr>
+  <tr><td>U1</td><td>4N25 opto (DIP-6)</td><td>6-pin chip, dot or notch at pin 1</td><td class="way">Dot/notch end to the square pad (the A/N/I side)</td><td class="c">1</td><td class="tick"></td></tr>
+  <tr><td>Q1 Q2</td><td>BC548 NPN</td><td>TO-92, marked "548"</td><td class="way">Flat face to the flat edge of the printed outline</td><td class="c">2</td><td class="tick"></td></tr>
+  <tr><td>Q3</td><td>BC337 NPN</td><td>TO-92, marked "337". Don't mix up with Q1/Q2</td><td class="way">Flat face to the flat edge of the printed outline</td><td class="c">1</td><td class="tick"></td></tr>
+  <tr><td>C1</td><td>100 nF ceramic</td><td>Small blue/yellow blob, marked "104"</td><td>Either way</td><td class="c">1</td><td class="tick"></td></tr>
+  <tr><td>C2</td><td>10 µF 16 V electrolytic</td><td>Small can, 5 mm dia</td><td class="way">Long leg (+) in the square pad by the "+". Stripe (−) on the white-filled half</td><td class="c">1</td><td class="tick"></td></tr>
+  <tr><td>C3</td><td>470 µF 10 V electrolytic</td><td>Larger can, 8 mm dia</td><td class="way">Long leg (+) in the square pad by the "+". Stripe (−) on the white-filled half</td><td class="c">1</td><td class="tick"></td></tr>
+  <tr><td>F1</td><td>1 A slow-blow 5×20 fuse, <b>leaded</b> (MP005709)</td><td>Glass/ceramic fuse with wire leads, "T1A"</td><td class="way">One lead in a hole of the TOP pair, one in the BOTTOM pair. Body 3–4 mm off the board. Clear heatshrink over all of it</td><td class="c">1</td><td class="tick"></td></tr>
+  <tr><td>J1</td><td>3-way screw terminal, 5.08 mm</td><td>Blue block, A / N / I</td><td class="way">Wire openings face the board edge ("240V AC IN")</td><td class="c">1</td><td class="tick"></td></tr>
+  <tr><td>PS1</td><td>RECOM REM1-3.305S</td><td>Small black SIP, pins 3–5 missing</td><td class="way">Pin 1 mark to the square pad (low-voltage side, away from the slot). Fits backwards too, so check. Seat it fully</td><td class="c">1</td><td class="tick"></td></tr>
+  <tr><td>PS2</td><td>Mean Well IRM-10-5</td><td>Black block, 5 V 2 A</td><td>Only fits one way (pin pattern). Seat flat</td><td class="c">1</td><td class="tick"></td></tr>
+  <tr><td>J3</td><td>RJ45 jack, unshielded, <b>no magnetics</b></td><td>Amphenol 54602-908</td><td>Opening faces the board edge. Or use J4 instead (below)</td><td class="c">1</td><td class="tick"></td></tr>
+  <tr><td>Mounting</td><td><b>Nylon</b> M3 standoffs + nylon screws</td><td>Not brass: 3 holes are on or beside the 240 V side</td><td>All 8 holes</td><td class="c">8</td><td class="tick"></td></tr>
+</table>
+
+<div class="cols">
+<div>
+  <h2>Build order (low parts first)</h2>
+  <ol>
+    <li>Resistors (check the bands before soldering)</li>
+    <li>D1, D2, D3 (band to K every time)</li>
+    <li>U1 opto, C1</li>
+    <li>Q1, Q2 (BC548), then Q3 (BC337)</li>
+    <li>C2, C3 (+ to the + mark)</li>
+    <li>F1 leaded fuse, then heatshrink it</li>
+    <li>J1 terminal</li>
+    <li>PS1 RECOM, then PS2 Mean Well</li>
+    <li>J3, or a cut Cat6 lead into J4</li>
+    <li>Clean the flux off, look over every joint, then write the S/N on the white patch</li>
+  </ol>
+
+  <h2>J4 / RJ45 pins (T568A)</h2>
+  <table class="pins">
+    <tr><th>Pin</th><th>Colour</th><th>Signal</th></tr>
+    <tr><td>1</td><td>white/green</td><td>5 V → 4G board</td></tr>
+    <tr><td>2</td><td>green</td><td>5 V → 4G board</td></tr>
+    <tr><td>3</td><td>white/orange</td><td>GND</td></tr>
+    <tr><td>4</td><td>blue</td><td>Alarm → IO32</td></tr>
+    <tr><td>5</td><td>white/blue</td><td>3V3 from 4G board</td></tr>
+    <tr><td>6</td><td>orange</td><td>GND</td></tr>
+    <tr><td>7</td><td>white/brown</td><td>Mains sense → IO39</td></tr>
+    <tr><td>8</td><td>brown</td><td>IO21 → remote test</td></tr>
+  </table>
+  <div class="small">A shop lead may be T568B (pins 1/2 orange, 3/6 green). Check the colours at the plug before cutting one.</div>
+</div>
+
+<div>
+  <h2>Checks before 240 V</h2>
+  <table>
+    <tr><th>Check</th><th>Pass</th><th class="c">✓</th></tr>
+    <tr><td>Insulation: A, N, I joined → all RJ45 pins joined, nothing plugged in, 500 V</td><td><b>≥ 1 MΩ</b></td><td class="tick"></td></tr>
+    <tr><td>Continuity N → every RJ45 pin</td><td>Open</td><td class="tick"></td></tr>
+    <tr><td>Fuse fitted top pair → bottom pair, sleeved</td><td>Yes</td><td class="tick"></td></tr>
+    <tr><td>Power up, nothing on RJ45: pins 1/2 → pin 3</td><td><b>4.6–5.0 V</b></td><td class="tick"></td></tr>
+    <tr><td>Press alarm TEST → IO32 goes low</td><td>Yes</td><td class="tick"></td></tr>
+    <tr><td><code>ALARMTEST</code> sounds the alarm</td><td>Yes</td><td class="tick"></td></tr>
+    <tr><td>Mains off → "mains lost" reported</td><td>Yes</td><td class="tick"></td></tr>
+  </table>
+
+  <h2>Wiring</h2>
+  <ul>
+    <li><b>A</b>: Active from the smoke alarm circuit</li>
+    <li><b>N</b>: Neutral from the same circuit</li>
+    <li><b>I</b>: the alarm's interconnect</li>
+    <li><b>E</b>: not on this board (Class II). Terminate in the box as usual</li>
+  </ul>
+
+  <div class="danger">
+    <b>240 V side:</b> the fuse, J1, PS2's input and everything on the "DANGER 240V SIDE" of the slot are live on mains. Isolate before touching.<br>
+    <b>D2 must be the diode, not a link:</b> it stops USB on the 4G board back-feeding this supply. Expect about 4.6 V on the 4G board.
+  </div>
+  <div class="small" style="margin-top:1.5mm">Firmware for this board: <code>MAINS_SENSE_FITTED = true</code>, <code>MAINS_ON_MV = 1500</code>.</div>
+</div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smoke Alarm Test</title>
+<style>
+  :root { --bg:#fff; --fg:#1d1d1b; --muted:#6b6a65; --line:#e3e1d9; --ok:#1d7a4e; --bad:#b3261e; --accent:#c8102e; --card:#f6f5f1; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#141413; --fg:#f0efe9; --muted:#a3a29b; --line:#33322f; --card:#1f1e1c; --ok:#5dcaa5; --bad:#f09595; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, -apple-system, Segoe UI, sans-serif }
+  main { max-width:520px; margin:0 auto; padding:20px 16px 48px }
+  h1 { font-size:22px; margin:0 0 4px } h2 { font-size:18px; margin:4px 0 8px }
+  .muted { color:var(--muted) } .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin:12px 0 }
+  button { font:inherit; font-weight:600; border:0; border-radius:10px; padding:14px 18px; width:100%; background:var(--accent); color:#fff; cursor:pointer }
+  button.secondary { background:transparent; color:var(--fg); border:1px solid var(--line) }
+  button:disabled { opacity:.45 }
+  .meter { height:10px; background:var(--line); border-radius:6px; overflow:hidden; margin:10px 0 }
+  .meter > i { display:block; height:100%; width:0; background:var(--accent); transition:width .05s }
+  .row { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px solid var(--line) }
+  .row span:last-child { text-align:right }
+  .ok { color:var(--ok); font-weight:600 } .bad { color:var(--bad); font-weight:600 }
+  label.tick { display:flex; gap:10px; align-items:center; margin:12px 0 }
+  .hidden { display:none !important }
+  a { color:inherit }
+</style>
+</head>
+<body>
+<main>
+  <h1>Smoke alarm test</h1>
+  <p class="muted" id="where">Mr Sparky Smoke Alert</p>
+
+  <section id="s-start" class="card">
+    <div id="links" class="muted">Checking the unit…</div>
+    <p>This records the test as proof it was done. It takes a few minutes.</p>
+    <p class="muted">You'll stand near each alarm in turn. A broom handle is fine for pressing the TEST button.</p>
+    <button id="b-start" disabled>Start (allow the microphone)</button>
+  </section>
+
+  <section id="s-step" class="card hidden">
+    <h2 id="step-title"></h2>
+    <p id="step-text"></p>
+    <div class="meter"><i id="meter"></i></div>
+    <p id="step-status" class="muted">Listening…</p>
+    <p id="level" class="muted" style="font-size:13px"></p>
+    <div id="mic-warn" class="hidden"><p class="bad" id="mic-warn-text"></p><button id="b-mic" class="secondary">Turn the microphone back on</button><p></p></div>
+    <p id="unit-status" class="muted"></p>
+    <div id="photo-box" class="hidden">
+      <p class="muted">Optional: a photo of the date label on the alarm.</p>
+      <input type="file" accept="image/*" capture="environment" id="photo">
+    </div>
+    <label id="clean-box" class="tick hidden"><input type="checkbox" id="clean"> I cleaned this alarm (vacuum or soft brush)</label>
+    <button id="b-next" disabled>Next</button>
+    <p></p>
+    <button id="b-skip" class="secondary">It didn't sound / skip</button>
+  </section>
+
+  <section id="s-report" class="hidden">
+    <h2>Test record</h2>
+    <div class="card" id="report"></div>
+    <p class="muted" id="report-note">Saving…</p>
+    <button id="b-retry" class="hidden">Try saving again</button>
+  </section>
+</main>
+
+<script type="module">
+import { createT3Detector, bandRatioFromDb } from './t3.mjs';
+
+const $ = id => document.getElementById(id);
+const q = new URLSearchParams(location.search);
+const code = q.get('c');
+let info, clockSkew = 0;   // server time minus phone time
+
+async function api(path, body) {
+  const r = await fetch(path + (body ? '' : (path.includes('?') ? '&' : '?') + 'c=' + code), body
+    ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ c: code, ...body }) } : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong'), j);
+  return j;
+}
+
+let steps = [];
+const results = [];
+let recordingStartedAt = null, trace = [], frames = 0, ctx, analyser, source, stream, recorder, chunks = [], stepIdx = -1, det, startedAt, since, timer, pollTimer;
+let segments = [];          // finished recordings: one per mic session (a restart starts a new one)
+let silentFrames = 0, wakeLock = null;
+
+async function load() {
+  try { info = await api('/api/test'); }
+  catch (e) { $('links').innerHTML = `<span class="bad">${e.message}</span>`; return; }
+  clockSkew = info.now - Date.now();
+  $('where').textContent = `${info.site} · ${info.state}`;
+  if (info.done) { $('links').innerHTML = `This test is already recorded: <a href="${info.report}">see the record</a>.`; return; }
+  const l = info.links;
+  $('links').innerHTML = `Unit: Wi-Fi ${l.wifi ? '<span class="ok">online</span>' : '<span class="muted">off</span>'} · 4G ${l['4g'] ? '<span class="ok">online</span>' : '<span class="muted">off</span>'}` +
+    (l.wifi || l['4g'] ? '' : '<br><span class="bad">The unit is offline. The remote step will be skipped.</span>');
+  steps = [{ kind: 'remote', name: 'All alarms (remote)' }, ...info.alarms.map(name => ({ kind: 'press', name }))];
+  $('b-start').disabled = false;
+}
+
+// The mic first, THEN the audio context: on iPhones a context made before the mic is
+// granted can be handed a near-silent feed (seen on the bench: -94 dB with an alarm going).
+async function openMic() {
+  stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  if (!ctx) {
+    ctx = new AudioContext();
+    analyser = ctx.createAnalyser(); analyser.fftSize = 2048; analyser.smoothingTimeConstant = 0;
+  }
+  await ctx.resume();
+  if (source) source.disconnect();
+  source = ctx.createMediaStreamSource(stream); source.connect(analyser);
+  // iOS ends or mutes the mic when another app takes audio, a call comes in, or the page
+  // goes to the background. Say so, rather than sit there "listening" to nothing.
+  for (const t of stream.getAudioTracks()) {
+    t.onended = () => micProblem('The microphone was switched off by the phone.');
+    t.onmute = () => micProblem('The microphone was interrupted.');
+  }
+  if (window.MediaRecorder) {
+    // Low quality on purpose: an alarm needs ~32 kbit/s, not the phone's default 128+.
+    try { recorder = new MediaRecorder(stream, { audioBitsPerSecond: 32000 }); } catch { recorder = new MediaRecorder(stream); }
+    chunks = [];
+    const mine = chunks, rec = recorder;
+    rec.ondataavailable = e => { if (e.data && e.data.size) mine.push(e.data); };
+    rec.onstop = () => { if (mine.length) segments.push({ blob: new Blob(mine, { type: rec.mimeType }), startedAt: rec._startedAt }); };
+    rec._startedAt = Date.now() + clockSkew;
+    rec.start(1000);
+    if (!recordingStartedAt) recordingStartedAt = rec._startedAt;
+  }
+  silentFrames = 0;
+  $('mic-warn').classList.add('hidden');
+}
+
+function micProblem(why) {
+  if (!$('s-step').classList.contains('hidden')) {
+    $('mic-warn-text').textContent = why + ' Tap below, then press TEST again.';
+    $('mic-warn').classList.remove('hidden');
+  }
+}
+
+async function restartMic() {
+  try { if (recorder && recorder.state === 'recording') recorder.stop(); } catch {}
+  try { stream && stream.getTracks().forEach(t => t.stop()); } catch {}
+  try { await openMic(); det = createT3Detector({ frameMs: 50 }); trace = []; $('step-status').textContent = 'Listening again…'; }
+  catch { $('mic-warn-text').textContent = "Couldn't turn the microphone back on. Check Settings → Safari → Microphone."; }
+}
+
+// Keep the screen on for the test: a dimmed iPhone pauses the page and the mic with it.
+async function keepAwake() {
+  try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
+}
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'hidden') { micProblem('The test page went to the background, so the phone stopped listening.'); return; }
+  if (ctx) await ctx.resume().catch(() => {});
+  keepAwake();
+  const live = stream && stream.getAudioTracks().some(t => t.readyState === 'live' && !t.muted);
+  if (live && !$('mic-warn').classList.contains('hidden')) $('mic-warn-text').textContent = 'The page was in the background. Press TEST again so the phone hears it.';
+});
+
+function listen() {
+  const bins = new Float32Array(analyser.frequencyBinCount);
+  const binHz = ctx.sampleRate / analyser.fftSize;
+  // A plain 50 ms timer, not requestAnimationFrame: rAF stops when the screen dims.
+  timer = setInterval(() => {
+    analyser.getFloatFrequencyData(bins);
+    let loudest = -Infinity; for (let i = 1; i < bins.length; i++) if (bins[i] > loudest) loudest = bins[i];
+    silentFrames = loudest < -110 ? silentFrames + 1 : 0;   // a real room never reads below about -100 dB
+    if (silentFrames === 60) micProblem('The microphone has gone silent.');
+    const r = bandRatioFromDb(bins, binHz);
+    det.push(r);
+    $('meter').style.width = Math.min(100, r * 120) + '%';
+    // Diagnostic: the loudest pitch the phone hears and how loud, so "can't hear it" can
+    // be told apart from "hears it at a pitch outside the alarm band".
+    if (++frames % 5 === 0) {
+      let pk = 0; for (let i = 1; i < bins.length; i++) if (bins[i] > bins[pk]) pk = i;
+      $('level').textContent = `Hearing: loudest ${Math.round(pk * binHz)} Hz at ${Math.round(bins[pk])} dB · alarm band ${Math.round(r * 100)}%`;
+    }
+    const res = det.result();
+    trace.push(Math.round(r * 100));
+    if ((res.detected || res.toneHeard) && $('b-next').disabled) {
+      const at = res.detected ? res.firstAtMs : res.firstToneAtMs;
+      $('step-status').innerHTML = `<span class="ok">Alarm heard</span> (${(at / 1000).toFixed(1)} s after start${res.detected ? ', T3 pattern confirmed' : ''})`;
+      $('b-next').disabled = false;
+    }
+    if (res.detected && !$('b-next').disabled) $('step-status').innerHTML = `<span class="ok">Alarm heard</span> (${(res.firstAtMs / 1000).toFixed(1)} s after start, T3 pattern confirmed)`;
+  }, 50);
+}
+
+// What the unit itself says, shown beside what the phone hears.
+function pollUnit() {
+  clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    if (!since) return;
+    const asked = since;
+    try {
+      const { events } = await api(`/api/events?since=${asked}`);
+      if (asked === since && events.length) $('unit-status').innerHTML = 'Unit: ' + events.map(e => `<span class="${/FAIL/.test(e.text) ? 'bad' : 'ok'}">${e.text}</span>`).join(' · ');
+    } catch {}
+  }, 1500);
+}
+
+async function showStep() {
+  const s = steps[stepIdx];
+  $('step-title').textContent = `${stepIdx + 1} of ${steps.length}: ${s.name}`;
+  $('step-text').textContent = s.kind === 'remote'
+    ? 'The unit is pressing TEST itself now, so every alarm should sound. Stay where you are until it says "Alarm heard".'
+    : `Stand under the ${s.name} alarm and press its TEST button (hold it for about 3 seconds).`;
+  $('step-status').textContent = 'Listening…';
+  $('unit-status').textContent = '';
+  $('b-next').disabled = true;
+  $('photo-box').classList.toggle('hidden', s.kind === 'remote');
+  $('clean-box').classList.toggle('hidden', !(info.state === 'QLD' && s.kind === 'press'));
+  $('photo').value = ''; $('clean').checked = false;
+  det = createT3Detector({ frameMs: 50 });
+  trace = [];
+  startedAt = new Date();
+  since = null;
+  if (ctx && ctx.state !== 'running') ctx.resume();
+  try {
+    if (s.kind === 'remote') {
+      const r = await api('/api/trigger', {});
+      since = r.since;
+      $('unit-status').textContent = `Sent to the unit over ${r.via === 'wifi' ? 'Wi-Fi' : '4G'}…`;
+    } else {
+      since = (await api('/api/step', {})).since;
+    }
+  } catch (e) { $('unit-status').innerHTML = `<span class="bad">${e.message}</span>`; }
+}
+
+const readAsDataUrl = blob => new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(blob); });
+
+// Photos are shrunk on the phone: a date label needs ~1280 px, not a 4 MB original.
+async function shrinkPhoto(file) {
+  if (!file) return null;
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 1280 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.8);
+}
+
+function stopRecording() {
+  return new Promise(res => {
+    if (!recorder || recorder.state !== 'recording') return res();
+    const done = recorder.onstop;
+    recorder.onstop = (e) => { done && done(e); res(); };
+    recorder.stop();
+  });
+}
+
+async function finishStep(passed) {
+  $('b-next').disabled = true; $('b-skip').disabled = true;
+  const s = steps[stepIdx];
+  const res = det.result();
+  results.push({
+    name: s.name, kind: s.kind, at: startedAt.toISOString(), since, endedAt: Date.now() + clockSkew,
+    heard: passed && (res.detected || res.toneHeard), pattern: res.detected ? 'T3' : res.toneHeard ? 'tone' : null,
+    secondsToSound: (res.firstAtMs ?? res.firstToneAtMs) != null ? +((res.firstAtMs ?? res.firstToneAtMs) / 1000).toFixed(1) : null,
+    trace: trace.slice(0, 1200),
+    cleaned: info.state === 'QLD' && s.kind === 'press' ? $('clean').checked : null,
+    photo: await shrinkPhoto($('photo').files[0]),
+  });
+  $('b-skip').disabled = false;
+  stepIdx++;
+  if (stepIdx < steps.length) showStep(); else submit();
+}
+
+async function upload(blob) {
+  const { url, key } = await api('/api/upload', { type: blob.type || 'audio/mp4' });
+  const r = await fetch(url, { method: 'PUT', body: blob, headers: { 'content-type': blob.type || 'audio/mp4' } });
+  if (!r.ok) throw new Error('upload failed (' + r.status + ')');
+  return key;
+}
+
+async function save() {
+  $('b-retry').classList.add('hidden');
+  const mb = (segments.reduce((n, g) => n + g.blob.size, 0) / 1048576).toFixed(1);
+  $('report-note').textContent = `Saving the record (${mb} MB of recording from this phone)…`;
+  try {
+    const recordings = [];
+    for (const g of segments) recordings.push({ key: g.key || (g.key = await upload(g.blob)), startedAt: g.startedAt });
+    const { url } = await api('/api/report', { steps: results, recordingStartedAt, recordings });
+    $('report-note').innerHTML = `Saved. <a href="${url}">Open the test record</a> (kept by Mr Sparky).`;
+  } catch (e) {
+    $('report-note').innerHTML = `<span class="bad">Couldn't save: ${e.message}</span> Nothing is lost while this page stays open.`;
+    $('b-retry').classList.remove('hidden');
+  }
+}
+
+async function submit() {
+  clearInterval(timer); clearInterval(pollTimer);
+  await stopRecording();
+  try { stream && stream.getTracks().forEach(t => t.stop()); } catch {}
+  try { wakeLock && wakeLock.release(); } catch {}
+  $('s-step').classList.add('hidden'); $('s-report').classList.remove('hidden');
+  const all = results.every(r => r.heard);
+  $('report').innerHTML = `<p>${all ? '<span class="ok">All passed</span>' : '<span class="bad">Something failed: call Mr Sparky</span>'}</p>` +
+    results.map(r => `<div class="row"><span>${r.name}</span><span class="${r.heard ? 'ok' : 'bad'}">${r.heard ? 'PASS' + (r.secondsToSound != null ? ` · ${r.secondsToSound}s` : '') : 'NOT HEARD'}</span></div>`).join('');
+  await save();
+}
+
+$('b-start').onclick = async () => {
+  $('b-start').disabled = true;
+  // One recording for the whole test: stopping and restarting it between steps cuts an
+  // iPhone's mic off (seen on the bench, 13 Nov: step 2 all silence, no audio).
+  try { await openMic(); }
+  catch { $('b-start').textContent = 'The microphone is needed for the recording. Allow it and try again.'; $('b-start').disabled = false; return; }
+  keepAwake();
+  try { await api('/api/start', {}); } catch {}   // inspection mode on the unit; the test still runs if it's offline
+  if (!info.links.wifi && !info.links['4g']) steps = steps.filter(s => s.kind !== 'remote');
+  $('s-start').classList.add('hidden'); $('s-step').classList.remove('hidden');
+  stepIdx = 0; showStep(); listen(); pollUnit();
+};
+$('b-next').onclick = () => finishStep(true);
+$('b-skip').onclick = () => finishStep(false);
+$('b-mic').onclick = () => restartMic();
+$('b-retry').onclick = () => save();
+
+if (!code) $('links').innerHTML = '<span class="bad">This page needs the link from your text message.</span>';
+else load();
+</script>
+</body>
+</html>

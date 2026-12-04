@@ -1,0 +1,38 @@
+# OSCAR-4G firmware repo (OSC-010). Keys and passwords live in AWS Secrets Manager
+# (us-east-1, smoke-alert/device/<unit>/key|cert, smoke-alert/firmware/*); newunit.ps1
+# pulls them into the ignored files below at build time. Nothing secret is ever committed.
+
+# --- secrets ---
+# certs\: per-unit private keys, certificates, retired keys, and certs\builds\<unit>\
+# (build copies whose secrets.h, .o, .elf and .bin all embed that unit's private key)
+certs/
+secrets.h
+!secrets.example.h
+*.key.pem
+*.key
+*.pem
+.env
+.env.*
+*.sm-*.tmp
+
+# --- firmware build output (compiled images can embed keys) ---
+*.bin
+*.elf
+*.map
+build/
+out/
+!pcb/**/out/
+
+# --- tool clutter ---
+*.lck
+fp-info-cache
+*-backups/
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store
+Thumbs.db
+
+# --- backups (OSC-010 r2): .bak copies are local history, never pushed (one held the hotspot password) ---
+*.bak
+*.bak-*

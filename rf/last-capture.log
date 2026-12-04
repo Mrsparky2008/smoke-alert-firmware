@@ -1,0 +1,10 @@
+rtl_433 version 25.12 branch  at 202512121350 inputs file rtl_tcp RTL-SDR
+[11:01:09 am] listening on 433.3M for 40s
+[11:01:09 am] do the event now (emerald-alarm-test-button)
+Found Rafael Micro R820T tuner
+SDR: Using device 0: Nooelec, NESDR SMArt v5, SN: 35660253, "Generic RTL2832U OEM"
+[R82XX] PLL not locked!
+/home/runner/work/rtl_433/rtl_433/src/rtl_433.c:786: Time expired, exiting!
+[11:01:49 am] rtl_433 exited 0
+
+0 burst(s) saved in C:\Users\ssuka\Documents\smoke-alert-firmware\rf\captures\2026-11-12T00-01-09-emerald-alarm-test-button

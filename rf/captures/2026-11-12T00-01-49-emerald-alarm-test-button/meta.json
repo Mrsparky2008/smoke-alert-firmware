@@ -1,0 +1,25 @@
+{
+  "label": "emerald-alarm-test-button",
+  "freq": "433.3M",
+  "rate": "1024k",
+  "seconds": 60,
+  "trigger": "manual",
+  "started": "2026-11-12T00:01:49.525Z",
+  "notes": "physical TEST button on alarm, RF module refitted",
+  "events": [
+    {
+      "at": "2026-11-12T00:01:49.530Z",
+      "what": "listening on 433.3M for 60s"
+    },
+    {
+      "at": "2026-11-12T00:01:49.541Z",
+      "what": "do the event now (emerald-alarm-test-button)"
+    },
+    {
+      "at": "2026-11-12T00:02:50.456Z",
+      "what": "rtl_433 exited 0"
+    }
+  ],
+  "bursts": 6,
+  "finished": "2026-11-12T00:02:50.636Z"
+}

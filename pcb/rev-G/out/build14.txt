@@ -1,0 +1,10 @@
+PS1 loop copper (mm): 5V_IN 20.0, PS1_F 4.2, PS1_VIN 23.1, PS1_RTN 20.0, GND 46.8; total 114.2
+PS1 drop: parts 0.7902 (F2, Q3 +20 %) + copper 0.1257 + vias 0.0065 = 0.9225 ohm (50 C)
+  fault bound (constant power 1.24 W): PS1 input 4.588 V at 270 mA (need 4.500, margin 88 mV)
+  estimate (constant power 0.27 W): PS1 input 4.785 V at 56 mA (need 4.500, margin 285 mV)
+U6 IINmax with RILIM 4.99k 1 %: 264..348 mA
+  PS2 load, charger at its max limit + PS1 at the fault bound (270 mA): 620 mA (OVER 600 mA, 103 %) + U3 Iq (unconfirmed)
+  PS2 load, charger at its max limit + PS1 at the R5-limited estimate (56 mA): 406 mA (within 600 mA, 68 %) + U3 Iq (unconfirmed)
+  to hold 600 mA even at the fault bound: RILIM >= 5293 ohm; E96 5.36k -> 596 mA, 5.62k -> 581 mA total (5.62k: charger limit 234..309 mA)
+saved C:\Users\ssuka\Documents\smoke-alert-firmware\pcb\rev-G\rev-g.kicad_pcb
+saved rev-g.kicad_dru

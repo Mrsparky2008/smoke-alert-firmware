@@ -1,0 +1,25 @@
+{
+  "label": "emerald-safelink-app-test",
+  "freq": "433.3M",
+  "rate": "1024k",
+  "seconds": 60,
+  "trigger": "manual",
+  "started": "2026-11-12T00:08:20.863Z",
+  "notes": "Test pressed in SafeLink app; alarm RF module fitted",
+  "events": [
+    {
+      "at": "2026-11-12T00:08:20.868Z",
+      "what": "listening on 433.3M for 60s"
+    },
+    {
+      "at": "2026-11-12T00:08:20.879Z",
+      "what": "do the event now (emerald-safelink-app-test)"
+    },
+    {
+      "at": "2026-11-12T00:09:21.416Z",
+      "what": "rtl_433 exited 0"
+    }
+  ],
+  "bursts": 5,
+  "finished": "2026-11-12T00:09:21.549Z"
+}

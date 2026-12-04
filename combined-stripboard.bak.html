@@ -1,0 +1,186 @@
+<title>Smoke Alert Trial Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#f5f6f3; --fg:#1d211c; --muted:#5d665b; --line:#d6dbd2;
+  --board:#e9e2cf; --copper:#d9a066; --hole:#3b3326; --cut:#d92d20;
+  --part:#2b2f2a; --res:#5b8fd6; --accent:#b8621b; --ghost:#6b7a8f; --term:#2f7d4f; --nylon:#f1ead8;
+  --w1:#c62828; --w2:#1f5fbf; --w3:#2e7d32; --w4:#7b1fa2; --w5:#e67e00;
+  --display:"Archivo",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#151815; --fg:#e7ebe4; --muted:#a3ad9f; --line:#323831;
+  --board:#2a2b25; --copper:#b9864f; --hole:#0e0d0a; --part:#d9ddd6; --accent:#e08a3c; --ghost:#9fb0c8; --nylon:#4a4637; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151815; --fg:#e7ebe4; --muted:#a3ad9f; --line:#323831;
+  --board:#2a2b25; --copper:#b9864f; --hole:#0e0d0a; --part:#d9ddd6; --accent:#e08a3c; --ghost:#9fb0c8; --nylon:#4a4637; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--display);font-size:15px;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1{font-size:24px;font-weight:800;margin:0;text-wrap:balance}
+h2{font-size:18px;font-weight:800;margin:10px 0 0}
+p{margin:0;color:var(--muted);max-width:68ch}
+.fig{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.fig svg{display:block;min-width:440px;width:100%;max-width:620px;height:auto;margin:0 auto}
+svg text{font-family:var(--mono);fill:var(--fg)}
+ol{margin:0;padding-left:1.6em;display:flex;flex-direction:column;gap:6px}
+li{max-width:72ch}
+.m{font-family:var(--mono);font-size:13.5px;font-weight:700;color:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tbl{overflow-x:auto}
+.warn{border-left:3px solid var(--cut);padding:8px 12px;color:var(--fg)}
+.sw{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+</style>
+
+<div class="wrap">
+<h1>Smoke alert trial unit</h1>
+<p>Two boxes and a patch lead. The <b>power/opto box</b> sits at the smoke alarm and takes A, N and I. It makes 5V and reads the alarm. The <b>LILYGO box</b> lies in the ceiling and gets everything over one RJ45 patch lead (Cat5/6, under 2 m). Nothing else plugs into it.</p>
+
+<div class="fig"><svg id="blk" viewBox="0 0 760 230" role="img" aria-label="Block diagram of the two boxes"></svg></div>
+
+<div class="warn">The power/opto box has <b>240V inside</b>: A and N to the 5V module, and the opto's alarm side (I/N), which goes to 240V to earth with a lost neutral. Keep the mains leads and the alarm block (holes 1–12) at least 6 mm from the low-voltage side and the RJ45. Plastic box, cable gland, nylon fixings.</div>
+
+<h2>RJ45 pins (same at both ends)</h2>
+<div class="tbl"><table>
+<tr><th>Pin</th><th>Signal</th><th>Power/opto board</th><th>LILYGO board</th></tr>
+<tr><td>1</td><td>5V (VBUS)</td><td class="m">I17</td><td class="m">Q17</td></tr>
+<tr><td>2</td><td>5V (VBUS)</td><td class="m">I19</td><td class="m">Q18</td></tr>
+<tr><td>3</td><td>GND</td><td class="m">F17</td><td class="m">E18</td></tr>
+<tr><td>4</td><td>IO32 (alarm)</td><td class="m">E17</td><td class="m">D2</td></tr>
+<tr><td>5</td><td>3V3 (from the LILYGO)</td><td class="m">D17</td><td class="m">D18</td></tr>
+<tr><td>6</td><td>GND</td><td class="m">F19</td><td class="m">P18</td></tr>
+<tr><td>7</td><td>IO39 (power sense)</td><td class="m">H17</td><td class="m">L18</td></tr>
+<tr><td>8</td><td>IO21 (remote test)</td><td>not used yet</td><td class="m">G18</td></tr>
+</table></div>
+<p>Each point is a short wire from the stripboard to the screw terminal of an <b>RJ45 breakout board</b> (search "RJ45 8P8C breakout screw terminal"). Wire by pin number and ignore the T568 colours.</p>
+
+<h2>Box 1: power/opto board</h2>
+<p>22 holes × 9 strips = 55.9 × 22.9 mm. Part names match the <a href="https://claude.ai/artifact/Ct4jUumhcq6QvnJkmD6ofr">Smoke Alert schematic</a>. What each strip carries: <b>A</b> = I in, <b>B</b> = Q1 base, <b>C</b> = Q1 emitter (left) / 5V from the module (right), <b>D</b> = LED anode (left) / 3V3 (right), <b>E</b> = N (left) / IO32 alarm (right), <b>F</b> = GND, <b>G</b> = divider middle, <b>H</b> = IO39, <b>I</b> = N (left) / VBUS (right). Left of the scraped gap is 240V; right of it is low voltage.</p>
+<div class="fig"><svg id="top" viewBox="0 0 580 260" role="img" aria-label="Power/opto board layout"></svg></div>
+<ol>
+<li>Copper side: scrape all copper off across holes <span class="m">13–14</span> on every strip A–I. Track cut <span class="m">D16</span>.</li>
+<li>Screw terminal HM3172: <span class="m">G2</span> = I, <span class="m">I2</span> = N. Red link <span class="m">G3 → A3</span>. Blue link <span class="m">I4 → E4</span>.</li>
+<li>Q1: <span class="m">A5, B5, C5</span>. Q2: <span class="m">B9, C9, D9</span>. Both flat face left.</li>
+<li>R1 10k <span class="m">A7–B7</span>. R2 220Ω <span class="m">C7–D7</span>. D1 1N4004: band <span class="m">D11</span>, other leg <span class="m">E11</span>.</li>
+<li>4N25: dot top-left, pins <span class="m">D12, E12, F12</span> and <span class="m">D15, E15, F15</span>.</li>
+<li>R3 10k pull-up <span class="m">D18–E18</span>. Power-sense: R6 10k <span class="m">F18–G18</span>, R5 10k <span class="m">G19–H19</span>, R4 10k <span class="m">H18–I18</span>.</li>
+<li>D2 Schottky 1N5819, lying flat: plain end <span class="m">C20</span>, <b>band</b> end <span class="m">I20</span>.</li>
+<li>Screw terminal HM3172 for the 5V module on the end column, wire entries facing off the board: <span class="m">A22</span> = −V, <span class="m">C22</span> = +V. Insulated link <span class="m">A21 → F21</span> takes −V to the GND strip.</li>
+<li>RJ45 wires from <span class="m">D17, E17, F17, F19, H17, I17, I19</span> (table above).</li>
+</ol>
+
+<h2>The 5V module (Mean Well IRM-10-5)</h2>
+<ol>
+<li>It's a PCB-mount module, so solder <b>flying leads</b> straight to its 4 pins and heat-shrink each joint. Don't put it on the stripboard; that keeps 240V off the copper.</li>
+<li><b>AC pins:</b> A through an <b>inline 1A slow-blow fuse</b>, and N. The AC and DC pins are at opposite ends; check the label.</li>
+<li><b>DC pins:</b> +V into the terminal at C22, −V into the terminal at A22.</li>
+<li>Hold it down with a cable tie or foam tape, mains end towards the cable gland.</li>
+<li><b>Fly lead (final, 10 Nov):</b> one 3-core double-insulated flex, factory-fitted through the cable gland, with <b>bootlace ferrules</b> on the alarm end (not solder tips: solder creeps under a screw and works loose).</li>
+<li>Inside Box 1 the lead lands on a 3-way terminal block: <b>A</b> → inline 1A fuse → module AC. <b>N</b> → module AC and opto N (<span class="m">I2</span>). <b>I</b> → opto I (<span class="m">G2</span>).</li>
+<li>At the alarm: the installer lands the three ferrules on the alarm base's A, N and I. Nothing else to wire.</li>
+</ol>
+
+<h2>Box 2: LILYGO board</h2>
+<p>18 holes × 18 strips = 45.7 × 45.7 mm. The LILYGO hangs about 66 mm past the bottom edge.</p>
+<div class="fig"><svg id="bot" viewBox="0 0 470 480" role="img" aria-label="LILYGO board layout"></svg></div>
+<ol>
+<li>Battery slot: cut out holes <span class="m">6–14</span> from strip <span class="m">B</span> to the bottom edge (22.9 mm wide). Measure the 18650 holder first.</li>
+<li>Mounting holes, 3.2 mm: <span class="m">A2, A17, R2</span>. Three is enough; the LILYGO's own far holes go on a standoff too.</li>
+<li>Left HM3230 (16 pins): <span class="m">B4 → Q4</span>. Right HM3230: <span class="m">B16 → Q16</span>.</li>
+<li>RJ45 wires from <span class="m">D2, D18, E18, G18, L18, P18, Q17, Q18</span> (table above).</li>
+<li>No other wires. To program it, unplug the patch lead first, then use USB-C.</li>
+</ol>
+
+<h2>Box sizes (inside)</h2>
+<div class="tbl"><table>
+<tr><th>Box</th><th>L × W × H</th><th>Fits a 90 mm downlight hole?</th></tr>
+<tr><td>Power/opto</td><td>~120 × 60 × 32 mm</td><td>outside ~66 × 40, diagonal ≈ 77 mm ✓</td></tr>
+<tr><td>LILYGO</td><td>~150 × 52 × 35 mm</td><td>outside ~58 × 42, diagonal ≈ 72 mm ✓</td></tr>
+</table></div>
+<p>Lay both on top of the insulation, not in it. The 5V module is rated to 70°C and summer roof spaces get close to that.</p>
+</div>
+<script>
+const col=c=>c.startsWith('#')?c:`var(--${c})`, v=n=>`var(--${n})`;
+function deck(id,rows,opts){
+  const S=19,X0=60,Y0=46,NH=22,NS=rows.length;
+  const hx=h=>X0+(h-1)*S, sy=s=>Y0+(typeof s==='string'?rows.indexOf(s):s)*S;
+  let o=`<rect x="${hx(1)-10}" y="${sy(0)-10}" width="${NH*S+1}" height="${NS*S+1}" rx="3" fill="${v('board')}"/>`;
+  for(let s=0;s<NS;s++)o+=`<rect x="${hx(1)-8}" y="${sy(s)-7}" width="${NH*S-3}" height="14" fill="${v('copper')}" opacity=".5"/>`;
+  if(opts.chan)o+=`<rect x="${hx(12.5)}" y="${sy(0)-10}" width="${2*S}" height="${NS*S+1}" fill="${v('board')}"/>`;
+  if(opts.slot){const y=sy(opts.slot)-S/2;o+=`<rect x="${hx(5.5)}" y="${y}" width="${9*S}" height="${sy(NS-1)+10-y+1}" fill="${v('bg')}"/>`;}
+  for(let s=0;s<NS;s++)for(let h=1;h<=NH;h++){if(opts.chan&&(h===13||h===14))continue;if(opts.slot&&s>=rows.indexOf(opts.slot)&&h>=6&&h<=14)continue;o+=`<circle cx="${hx(h)}" cy="${sy(s)}" r="2.4" fill="${v('hole')}"/>`;}
+  for(let s=0;s<NS;s++)o+=`<text x="${hx(1)-36}" y="${sy(s)+4}" font-size="11" text-anchor="middle" font-weight="700">${rows[s]}</text>`;
+  for(const h of opts.nums)o+=`<text x="${hx(h)}" y="${sy(0)-18}" font-size="9.5" text-anchor="middle">${h}</text>`;
+  const api={S,hx,sy,
+    X(s,h){const x=hx(h),y=sy(s);o+=`<g stroke="${v('cut')}" stroke-width="2.5"><line x1="${x-6}" y1="${y-6}" x2="${x+6}" y2="${y+6}"/><line x1="${x+6}" y1="${y-6}" x2="${x-6}" y2="${y+6}"/></g>`;},
+    W(a,b,c){const[s1,h1]=a,[s2,h2]=b;o+=`<line x1="${hx(h1)}" y1="${sy(s1)}" x2="${hx(h2)}" y2="${sy(s2)}" stroke="${col(c)}" stroke-width="3.5" stroke-linecap="round"/><circle cx="${hx(h1)}" cy="${sy(s1)}" r="4" fill="${col(c)}"/><circle cx="${hx(h2)}" cy="${sy(s2)}" r="4" fill="${col(c)}"/>`;},
+    pad(s,h,c,n){o+=`<circle cx="${hx(h)}" cy="${sy(s)}" r="7" fill="${col(c)}"/><text x="${hx(h)}" y="${sy(s)+3.5}" font-size="9.5" font-weight="700" text-anchor="middle" style="fill:#fff">${n}</text>`;},
+    mount(s,h){o+=`<circle cx="${hx(h)}" cy="${sy(s)}" r="7.5" fill="${v('nylon')}" stroke="${v('part')}" stroke-width="2"/><circle cx="${hx(h)}" cy="${sy(s)}" r="2.5" fill="${v('part')}"/>`;},
+    raw(t){o+=t;},
+    done(){document.getElementById(id).innerHTML=o;}};
+  return api;
+}
+
+// BLOCK DIAGRAM
+{
+let o='';
+const box=(x,y,w,h,t,c)=>o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="none" stroke="${c}" stroke-width="2"/><text x="${x+10}" y="${y+20}" font-size="12" font-weight="700">${t}</text>`;
+const sm=(x,y,w,h,t,f)=>o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${f}"/><text x="${x+w/2}" y="${y+h/2+4}" font-size="10.5" text-anchor="middle" style="fill:#fff">${t}</text>`;
+const ar=(x1,y1,x2,y2,c,t,ty)=>{o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2.5"/>`;if(t)o+=`<text x="${(x1+x2)/2}" y="${ty}" font-size="10.5" text-anchor="middle" style="fill:${c}">${t}</text>`;};
+box(10,40,110,150,'Alarm base',v('cut'));
+o+=`<text x="25" y="95" font-size="12">A</text><text x="25" y="125" font-size="12">N</text><text x="25" y="155" font-size="12">I</text>`;
+box(170,20,300,190,'Box 1: power/opto',v('accent'));
+sm(185,55,115,40,'IRM-10-5 + fuse','#b8621b');sm(185,125,115,45,'opto (I/N)','#2b2f2a');sm(340,70,115,80,'LV side + RJ45','#1f5fbf');
+ar(120,90,185,75,v('cut'),'A, N',70);ar(120,150,185,147,v('cut'),'I, N',140);
+ar(300,75,340,95,v('muted'));ar(300,147,340,125,v('muted'));
+o+=`<line x1="320" y1="30" x2="320" y2="200" stroke="${v('cut')}" stroke-dasharray="4 4"/><text x="323" y="200" font-size="9.5" style="fill:var(--cut)">≥ 6 mm</text>`;
+box(560,40,190,150,'Box 2: LILYGO',v('accent'));
+sm(580,75,150,40,'RJ45','#1f5fbf');sm(580,130,150,40,'LILYGO + 18650','#2e7d32');
+ar(455,110,580,95,v('w4'));o+=`<text x="517" y="128" font-size="10.5" text-anchor="middle" style="fill:var(--w4)">patch lead</text><text x="517" y="142" font-size="10.5" text-anchor="middle" style="fill:var(--w4)">&lt; 2 m</text>`;
+document.getElementById('blk').innerHTML=o;
+}
+// POWER/OPTO BOARD
+{
+const d=deck('top',[...'ABCDEFGHI'],{chan:true,nums:[1,2,4,7,9,12,15,16,17,18,19,20,21,22]});
+const {hx,sy,S}=d;
+d.raw(`<rect x="${hx(1)-12}" y="${sy(0)-12}" width="${hx(12.5)-hx(1)+12}" height="${sy('I')-sy(0)+24}" fill="none" stroke="${v('cut')}" stroke-width="1.5" stroke-dasharray="3 3"/>`);
+d.raw(`<text x="${hx(6.5)}" y="${sy('I')+30}" font-size="10" text-anchor="middle" style="fill:var(--cut)">ALARM SIDE (I/N)</text><text x="${hx(13.5)}" y="${sy('I')+30}" font-size="9.5" text-anchor="middle" style="fill:var(--cut)">channel</text>`);
+d.X('D',16);
+d.raw(`<rect x="${hx(2)-11}" y="${sy('G')-10}" width="22" height="${2*S+20}" rx="3" fill="${v('term')}"/><circle cx="${hx(2)}" cy="${sy('G')}" r="5" fill="#c9d1c4"/><circle cx="${hx(2)}" cy="${sy('I')}" r="5" fill="#c9d1c4"/>`);
+d.raw(`<text x="${hx(1)-17}" y="${sy('G')+4}" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--cut)">I</text><text x="${hx(1)-17}" y="${sy('I')+4}" font-size="11" font-weight="700" text-anchor="end" style="fill:var(--cut)">N</text>`);
+d.W(['G',3],['A',3],'#c62828');d.W(['I',4],['E',4],'#1f5fbf');
+const T=(h,s,name)=>{const x=hx(h),y1=sy(s)-8,y2=sy(s)+2*S+8;d.raw(`<path d="M${x-5} ${y1} L${x+3} ${y1} A14 ${(y2-y1)/2} 0 0 1 ${x+3} ${y2} L${x-5} ${y2} Z" fill="${v('part')}"/><text x="${x+20}" y="${y1+2}" font-size="10" font-weight="700">${name}</text>`);};
+T(5,'A','Q1');T(9,'B','Q2');
+const R=(h,s1,s2,t)=>{d.raw(`<rect x="${hx(h)-5}" y="${sy(s1)-4}" width="10" height="${sy(s2)-sy(s1)+8}" rx="4" fill="${v('res')}"/>`);if(t)d.raw(`<text x="${hx(h)+8}" y="${(sy(s1)+sy(s2))/2+4}" font-size="9.5">${t}</text>`);};
+R(7,'A','B','R1');R(7,'C','D','R2');R(18,'D','E','');R(18,'F','G','');R(19,'G','H','');R(18,'H','I','');
+d.raw(`<rect x="${hx(11)-5}" y="${sy('D')-4}" width="10" height="${S+8}" rx="2" fill="${v('part')}"/><rect x="${hx(11)-5}" y="${sy('D')-4}" width="10" height="5" fill="#c9d1c4"/><text x="${hx(11)-8}" y="${sy('E')+16}" font-size="9.5" text-anchor="end">D1</text>`);
+d.raw(`<rect x="${hx(12)-4}" y="${sy('D')-9}" width="${3*S+8}" height="${2*S+18}" rx="3" fill="${v('part')}"/><circle cx="${hx(12)+6}" cy="${sy('D')}" r="3" fill="#c9d1c4"/><text x="${hx(13.5)}" y="${sy('E')+4}" font-size="9.5" text-anchor="middle" style="fill:#c9d1c4">4N25</text>`);
+d.raw(`<line x1="${hx(20)}" y1="${sy('C')}" x2="${hx(20)}" y2="${sy('I')}" stroke="${v('part')}" stroke-width="2"/><rect x="${hx(20)-6}" y="${sy('E')-4}" width="12" height="${2*S+8}" rx="3" fill="${v('part')}"/><rect x="${hx(20)-6}" y="${sy('G')-1}" width="12" height="5" fill="#c9d1c4"/><circle cx="${hx(20)}" cy="${sy('C')}" r="3.5" fill="${v('part')}"/><circle cx="${hx(20)}" cy="${sy('I')}" r="3.5" fill="${v('part')}"/>`);
+d.W(['A',21],['F',21],'#2b2f2a');
+d.raw(`<rect x="${hx(22)-11}" y="${sy('A')-10}" width="22" height="${2*S+20}" rx="3" fill="${v('term')}"/><circle cx="${hx(22)}" cy="${sy('A')}" r="5" fill="#c9d1c4"/><circle cx="${hx(22)}" cy="${sy('C')}" r="5" fill="#c9d1c4"/>`);
+d.raw(`<text x="${hx(22)+12}" y="${sy('A')+4}" font-size="9.5">← −V</text><text x="${hx(22)+12}" y="${sy('C')+4}" font-size="9.5">← +V</text><text x="${hx(22)+12}" y="${sy('E')+4}" font-size="9" style="fill:var(--muted)">from the</text><text x="${hx(22)+12}" y="${sy('F')+4}" font-size="9" style="fill:var(--muted)">IRM-10-5</text>`);
+d.pad('I',17,'w5',1);d.pad('I',19,'w5',2);d.pad('F',17,'w2',3);d.pad('E',17,'w3',4);d.pad('D',17,'w1',5);d.pad('F',19,'w2',6);d.pad('H',17,'w4',7);
+d.done();
+}
+// LILYGO BOARD
+{
+const rows=[...'ABCDEFGHIJKLMNOPQR'];
+const d=deck('bot',rows,{slot:'B',nums:[1,2,4,6,14,16,17,18]});
+const {hx,sy,S}=d;const NS=rows.length;
+d.raw(`<rect x="${hx(5.85)}" y="${sy('C')}" width="${hx(14.15)-hx(5.85)}" height="${sy(NS-1)+40-sy('C')}" fill="none" stroke="${v('ghost')}" stroke-dasharray="4 4" stroke-width="1.5"/>`);
+d.raw(`<text x="${hx(10)}" y="${sy('I')}" font-size="11" text-anchor="middle" style="fill:var(--ghost)">18650</text><text x="${hx(10)}" y="${sy('I')+14}" font-size="11" text-anchor="middle" style="fill:var(--ghost)">holder</text>`);
+const ly=sy('B')-4.62/2.54*S;
+d.raw(`<path d="M${hx(3.53)} ${sy(NS-1)+46} V${ly} H${hx(16.47)} V${sy(NS-1)+46}" fill="none" stroke="${v('accent')}" stroke-width="2" stroke-dasharray="8 5"/>`);
+d.raw(`<text x="${hx(10)}" y="${sy(NS-1)+60}" font-size="11" text-anchor="middle" style="fill:var(--accent)">↓ LILYGO carries on ~66 mm</text>`);
+for(const h of [4,16]){d.raw(`<rect x="${hx(h)-5}" y="${sy('B')-7}" width="10" height="${15*S+14}" rx="2" fill="${v('part')}"/>`);for(let s=1;s<17;s++)d.raw(`<rect x="${hx(h)-2}" y="${sy(s)-2}" width="4" height="4" fill="${v('copper')}"/>`);}
+const lab=(x,s,t,a)=>d.raw(`<text x="${x}" y="${sy(s)+4}" font-size="9.5" font-weight="700" text-anchor="${a}">${t}</text>`);
+lab(hx(16)-8,'D','3V3','end');lab(hx(4)+8,'D','32','start');
+lab(hx(16)-8,'E','GND','end');lab(hx(16)-8,'G','21','end');lab(hx(16)-8,'L','39','end');lab(hx(16)-8,'P','GND','end');lab(hx(16)-8,'Q','VBUS','end');
+d.pad('Q',17,'w5',1);d.pad('Q',18,'w5',2);d.pad('E',18,'w2',3);d.pad('D',2,'w3',4);d.pad('D',18,'w1',5);d.pad('P',18,'w2',6);d.pad('L',18,'w4',7);d.pad('G',18,'#2b2f2a',8);
+for(const [s,h] of [['A',2],['A',17],['R',2]])d.mount(s,h);
+d.done();
+}
+
+</script>

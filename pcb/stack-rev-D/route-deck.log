@@ -1,0 +1,35 @@
+2026-11-24 15:44:07.466 INFO   Freerouting v2.5.0 (build-date: 2026-10-05)
+2026-11-24 15:44:07.731 INFO   Hardware: 16 CPU cores, 618 CPU score, 7964 MB RAM
+2026-11-24 15:44:07.732 WARN   GUI is disabled and you don't have a console available, so the only feedback from Freerouting is in the log.
+2026-11-24 15:44:09.037 INFO   [6A1A80\7CD284] Loading board file 'deck.dsn'...
+2026-11-24 15:44:09.056 INFO   Layer 'F.Cu' contains a power plane / large copper pour covering >=30% of the board; associated net(s) configured for plane routing.
+2026-11-24 15:44:09.056 INFO   Layer 'B.Cu' contains a power plane / large copper pour covering >=30% of the board; associated net(s) configured for plane routing.
+2026-11-24 15:44:09.067 INFO   [6A1A80\7CD284] Job '6A1A80\7CD284' started at 2026-11-24T04:44:09.067750400Z.
+2026-11-24 15:44:09.106 INFO   [6A1A80\7CD284] Pipeline thread limits: autorouter pass is single-threaded, optimizer.max_threads=15.
+2026-11-24 15:44:09.133 INFO   [6A1A80\7CD284] Fanout stage started on board 'f4a5359b59077f6c7ee19ebdec16d596' with 3 of 4 SMD pins needing fanout (1 already connected, 0 netless).
+2026-11-24 15:44:09.226 INFO   [6A1A80\7CD284] Fanout pass #1 on board 'e3d81bddce84f443df7d9106469c4ef9' completed in 0.09 seconds with 3 SMD pins fanouted, 0 not routed, 0 insert errors, +1 extra via (0 SMD pins still to check in pass, ripup costs=100).
+2026-11-24 15:44:09.241 INFO   [6A1A80\7CD284] Fanout pass #2 on board 'e3d81bddce84f443df7d9106469c4ef9' completed in 0.01 seconds with 0 SMD pins fanouted, 0 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=200).
+2026-11-24 15:44:09.243 INFO   [6A1A80\7CD284] Fanout stage completed: started with 4 total SMD pins, completed in 0.11 seconds, escaped pins: 4/4 (100.0%), using 0.09 total CPU seconds, 0.03 GB total allocated, and 173.2 MB peak heap usage.
+2026-11-24 15:44:09.259 INFO   [6A1A80\7CD284] Auto-routing stage started on board 'e3d81bddce84f443df7d9106469c4ef9' with baseline score 450.98 for 7 unrouted items.
+2026-11-24 15:44:09.420 INFO   [6A1A80\7CD284] Auto-routing pass #1 on board 'e3d81bddce84f443df7d9106469c4ef9' was completed in 0.15 seconds with score 1000.00 (0 unrouted and 0 violations).
+2026-11-24 15:44:09.439 INFO   [6A1A80\7CD284] Auto-routing pass #2 on board '8525e84e58eeec4e654d69639040fb5b' was completed in 0.00 seconds with score 1000.00 (0 unrouted and 0 violations).
+2026-11-24 15:44:09.458 INFO   [6A1A80\7CD284] Auto-routing stage completed: started with 9 unrouted nets, completed in 0.34 seconds, final score: 1000.00 (0 unrouted and 0 violations), using 0.00 total CPU seconds, 0.00 GB total allocated, and 0.0 MB peak heap usage.
+2026-11-24 15:44:09.483 INFO   [6A1A80\7CD284] Optimization stage started on board '8525e84e58eeec4e654d69639040fb5b'. Baseline router score: 1000.00, optimizer score: 937.50, incomplete connections: 0, clearance violations: 0.
+2026-11-24 15:44:09.653 INFO   [6A1A80\7CD284] Optimizer pass #1 on board '148baf32bb10684fe1b2cae88733cfbb' was completed in 0.15 seconds with the score of 965.91 (0 unrouted and 0 violations).
+2026-11-24 15:44:09.661 INFO   [6A1A80\7CD284] Optimizer pass #1: optimizer score 937.50 -> 965.91 (IMPROVED, 3.0303%), router score: 1000.00, incomplete connections: 0, clearance violations: 0.
+2026-11-24 15:44:09.851 INFO   [6A1A80\7CD284] Optimizer pass #2 on board '413fe74bccf61876f5260cde6fc4c129' was completed in 0.17 seconds with the score of 960.23 (0 unrouted and 0 violations).
+2026-11-24 15:44:09.858 INFO   [6A1A80\7CD284] Optimizer pass #2 candidate rejected: OPTIMIZER_SCORE_NOT_IMPROVED. Restoring incumbent (optimizer score 965.91, incomplete connections: 0, clearance violations: 0).
+2026-11-24 15:44:09.866 INFO   [6A1A80\7CD284] Optimizer pass #2: optimizer score 965.91 -> 960.23 (REGRESSED, -0.5882%), router score: 1000.00, incomplete connections: 0, clearance violations: 0.
+2026-11-24 15:44:09.867 INFO   [6A1A80\7CD284] Stopping optimizer because the improvement in this pass (-0.5882%) is below the threshold (2.50%).
+2026-11-24 15:44:09.875 INFO   [6A1A80\7CD284] Optimization stage completed:. Baseline router score: 1000.00, baseline optimizer score: 937.50, final router score: 1000.00, final optimizer score: 965.91, completed in 0.39 seconds, using 1.64 total CPU seconds, 0.74 GB total allocated, and 209.8 MB peak heap usage.
+2026-11-24 15:44:09.878 INFO   [6A1A80\7CD284] Job '6A1A80\7CD284' finished with state: COMPLETED (elapsed: 0.81 seconds, finished at UTC: 2026-11-24T04:44:09.878328600Z).
+2026-11-24 15:44:09.914 INFO   Saving output file 'C:\Users\ssuka\Documents\smoke-alert-firmware\pcb\stack-rev-D\deck.ses' (SES)...
+2026-11-24 15:44:09.916 INFO   Successfully saved output file 'C:\Users\ssuka\Documents\smoke-alert-firmware\pcb\stack-rev-D\deck.ses' (4110 bytes).
+
+????????????????????????????????????????????????????????????????????
+?           Thank you for using Freerouting!                       ?
+?                                                                  ?
+?  If you would like to support the project, please visit          ?
+?  https://www.freerouting.app/donate.html                         ?
+?  Every contribution helps keep this project open and active!     ?
+????????????????????????????????????????????????????????????????????

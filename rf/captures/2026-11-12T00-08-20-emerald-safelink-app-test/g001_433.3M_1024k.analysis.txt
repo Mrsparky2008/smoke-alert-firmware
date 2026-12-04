@@ -1,0 +1,20 @@
+[102;92m[[30mInput[92m][0m Test mode active. Reading samples from file: g001_433.3M_1024k.cu8
+rtl_433 version 25.12 branch  at 202512121350 inputs file rtl_tcp RTL-SDR
+Detected OOK package	@0.034410s
+Analyzing pulses...
+Total count:    1,  width: 1.24 ms		( 1265 S)
+Pulse width distribution:
+ [ 0] count:    1,  width: 1235 us [1235;1235]	(1265 S)
+Gap width distribution:
+Pulse+gap period distribution:
+Gap+pulse period distribution:
+ [ 0] count:    1,  width: 1235 us [1235;1235]	(1265 S)
+Timing distribution:
+ [ 0] count:    1,  width: 1235 us [1235;1235]	(1265 S)
+ [ 1] count:    1,  width: 12354 us [12354;12354]	(12651 S)
+Level estimates [high, low]:  15257,      6
+RSSI: -0.3 dB SNR: 34.1 dB Noise: -34.4 dB
+Frequency offsets [F1, F2]:    -618,      0	(-9.7 kHz, +0.0 kHz)
+Guessing modulation: Single pulse detected. Probably Frequency Shift Keying or just noise...
+view at https://triq.org/pdv/#AAB10204D330428155
+

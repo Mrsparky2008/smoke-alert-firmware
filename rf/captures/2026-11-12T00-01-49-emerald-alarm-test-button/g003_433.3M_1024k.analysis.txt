@@ -1,0 +1,70 @@
+[102;92m[[30mInput[92m][0m Test mode active. Reading samples from file: g003_433.3M_1024k.cu8
+[104;94m[[37mpulse_slicer_pcm[94m][0m Analyzer Device
+codes     : {123}000000000000000e4970d6238375416
+rtl_433 version 25.12 branch  at 202512121350 inputs file rtl_tcp RTL-SDR
+Detected FSK package	@0.216933s
+Analyzing pulses...
+Total count:   18,  width: 1.23 ms		( 1264 S)
+Pulse width distribution:
+ [ 0] count:    1,  width:    0 us [0;0]	(   0 S)
+ [ 1] count:    4,  width:   28 us [25;30]	(  29 S)
+ [ 2] count:    9,  width:   10 us [10;12]	(  10 S)
+ [ 3] count:    4,  width:   21 us [20;22]	(  21 S)
+Gap width distribution:
+ [ 0] count:    1,  width:  604 us [604;604]	( 618 S)
+ [ 1] count:    3,  width:   21 us [20;21]	(  21 S)
+ [ 2] count:    8,  width:   10 us [10;11]	(  10 S)
+ [ 3] count:    3,  width:   46 us [40;50]	(  47 S)
+ [ 4] count:    2,  width:   29 us [29;30]	(  30 S)
+Pulse+gap period distribution:
+ [ 0] count:    1,  width:  604 us [604;604]	( 618 S)
+ [ 1] count:    4,  width:   44 us [40;50]	(  45 S)
+ [ 2] count:    4,  width:   29 us [29;30]	(  30 S)
+ [ 3] count:    5,  width:   20 us [20;22]	(  20 S)
+ [ 4] count:    2,  width:   75 us [70;80]	(  77 S)
+ [ 5] count:    1,  width:   60 us [60;60]	(  61 S)
+Gap+pulse period distribution:
+ [ 0] count:    1,  width:    0 us [0;0]	(   0 S)
+ [ 1] count:    1,  width:  629 us [629;629]	( 644 S)
+ [ 2] count:    5,  width:   30 us [29;33]	(  31 S)
+ [ 3] count:    3,  width:   40 us [40;41]	(  41 S)
+ [ 4] count:    4,  width:   62 us [60;70]	(  64 S)
+ [ 5] count:    4,  width:   20 us [20;21]	(  20 S)
+Timing distribution:
+ [ 0] count:    1,  width:    0 us [0;0]	(   0 S)
+ [ 1] count:    6,  width:   29 us [25;30]	(  30 S)
+ [ 2] count:   17,  width:   10 us [10;12]	(  10 S)
+ [ 3] count:    7,  width:   21 us [20;22]	(  21 S)
+ [ 4] count:    1,  width:  604 us [604;604]	( 618 S)
+ [ 5] count:    3,  width:   46 us [40;50]	(  47 S)
+ [ 6] count:    1,  width:    2 us [2;2]	(   2 S)
+Level estimates [high, low]:   2825,      5
+RSSI: -7.6 dB SNR: 27.5 dB Noise: -35.2 dB
+Frequency offsets [F1, F2]:    1598,  -2600	(+25.0 kHz, -40.6 kHz)
+Guessing modulation: Non Return to Zero coding (Pulse Code)
+view at https://triq.org/pdv/#AAB01107010000001D00090014025B002D00018455+AAB01507010000001D00090014025B002D000193A3A3A29555+AAB01507010000001D00090014025B002D0001B2A2B1A19555+AAB01507010000001D00090014025B002D0001B292A2A2A555+AAB01207010000001D00090014025B002D0001A2B655
+Attempting demodulation... short_width: 10, long_width: 10, reset_limit: 10000, sync_width: 0
+Use a flex decoder with -X 'n=name,m=FSK_PCM,s=10,l=10,r=10000'
+
+Detected OOK package	@0.218731s
+Analyzing pulses...
+Total count:  717,  width: 1289.00 ms		(1319938 S)
+Pulse width distribution:
+ [ 0] count:  717,  width: 1223 us [1222;1227]	(1252 S)
+Gap width distribution:
+ [ 0] count:  716,  width:  575 us [574;580]	( 589 S)
+Pulse+gap period distribution:
+ [ 0] count:  716,  width: 1798 us [1798;1803]	(1841 S)
+Gap+pulse period distribution:
+ [ 0] count:    1,  width: 1227 us [1227;1227]	(1256 S)
+ [ 1] count:  716,  width: 1798 us [1798;1804]	(1841 S)
+Timing distribution:
+ [ 0] count:  717,  width: 1223 us [1222;1227]	(1252 S)
+ [ 1] count:  716,  width:  575 us [574;580]	( 589 S)
+ [ 2] count:    1,  width: 12267 us [12267;12267]	(12561 S)
+Level estimates [high, low]:   2759,      5
+RSSI: -7.7 dB SNR: 27.4 dB Noise: -35.2 dB
+Frequency offsets [F1, F2]:    -585,      0	(-9.1 kHz, +0.0 kHz)
+Guessing modulation: Un-modulated signal. Maybe a preamble...
+view at https://triq.org/pdv/#AAB10304C6023F2FEA81818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818181818255
+

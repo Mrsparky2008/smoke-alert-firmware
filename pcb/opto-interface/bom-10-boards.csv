@@ -1,0 +1,17 @@
+Manufacturer Part Number,Manufacturer,Quantity,Reference,Description,element14 AU order code
+IRM-10-5,Mean Well,10,PS2,AC-DC PCB module 5V 2A 10W,2815498
+REM1-3.305S,RECOM,10,PS1,DC-DC 3.3V in 5V out 1W reinforced isolation SIP7,NOT STOCKED - see README
+4N25,Vishay,12,U1,Optocoupler transistor output DIP-6,1612453
+BC548BTA,onsemi,24,"Q1,Q2",NPN TO-92,2453793
+BC33740TA,onsemi,12,Q3,NPN TO-92 800mA,2453319
+MF25 10K,Multicomp,70,"R1,R3,R6,R7,R8,R9",10k 1/4W metal film,9341110
+MF25 220R,Multicomp,25,"R2,R5",220R 1/4W metal film,9341528
+MF25 1K,Multicomp,15,R4,1k 1/4W metal film,9341102
+1N4004-E3/54,Vishay,15,D1,1A 400V rectifier DO-41,2335181
+1N5819-E3/54,Vishay,12,D3,1A 40V Schottky DO-41,1336533
+K104K15X7RF5TL2,Vishay,12,C1,100nF 50V ceramic 5mm pitch,2860097
+EEUFR1C100,Panasonic,12,C2,10uF 16V electrolytic 5mm dia 2mm pitch,9451056 (MCGPR16V106M5X11 substitute)
+EEUFR1A471,Panasonic,12,C3,470uF 10V electrolytic 8mm dia 3.5mm pitch,2217559
+MP005709,Multicomp Pro,10,F1,"Fuse 5x20 1A slow-blow 250V AXIAL LEADED, soldered into one pad of each pair and sleeved in clear heatshrink. NOT 01110501Z: that clip has its legs across the fuse and does not fit this inline footprint",3549049
+1715734,Phoenix Contact,10,J1,MKDS 1.5/3-5.08 3-way screw terminal,3041530
+54602-908LF,Amphenol,10,J3,RJ45 PCB jack unshielded no magnetics,2135979 (backorder to 25 Dec 2026)

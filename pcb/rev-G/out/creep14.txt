@@ -1,0 +1,27 @@
+check_creepage: target 8.0 mm, PD3 (X = 1.5 mm), path search for straight gaps < 12.0 mm  [RELEASE gate]
+mains nets: AC_L, AC_LF, I, LED_A, N, Q1B, Q1E, TEST_D, TEST_V
+RELEASE FAIL: 117 copper pads with no net (give NC pins the schematic no-connect net): J5.1 J5.2 J5.3 J5.5 J5.6 J5.7 J5.SH J5.SH J5.SH J5.SH PS2.10 PS2.11 PS2.12 PS2.13 PS2.15 PS2.17 PS2.22 PS2.24 PS2.26 PS2.5 U1.3 U1.6 U3.4 U4.100 U4.101 U4.102 U4.103 U4.104 U4.105 U4.106 U4.107 U4.108 U4.109 U4.11 U4.110 U4.111 U4.112 U4.113 U4.114 U4.115 U4.116 U4.117 U4.118 U4.119 U4.12 U4.120 U4.121 U4.122 U4.123 U4.124 U4.13 U4.14 U4.19 U4.20 U4.21 U4.22 U4.23 U4.24 U4.25 U4.26 U4.27 U4.28 U4.30 U4.31 U4.32 U4.33 U4.34 U4.35 U4.36 U4.37 U4.38 U4.4 U4.40 U4.41 U4.42 U4.43 U4.44 U4.47 U4.48 U4.49 U4.5 U4.50 U4.51 U4.52 U4.53 U4.6 U4.67 U4.68 U4.7 U4.8 U4.93 U4.95 U4.96 U4.97 U4.98 U4.99 U5.11 U5.12 U5.13 U5.14 U5.15 U5.16 U5.24 U5.25 U5.26 U5.28 U5.29 U5.30 U5.31 U5.32 U5.33 U5.34 U5.38 U6.14 U6.7 U6.9 U7.4
+
+== nominal outline: 152 boundary vertices, 47 HV-LV pairs inside range
+ok      8.47 mm (straight  7.53)  U1.1[F] LED_A <-> U1.6[F] ALARM_IN (floating, via U1.5 0.76 mm from U1.6)
+-- over the edge (thickness 1.6 mm): 50 mains copper items checked, 44 have no edge point with LV copper on the other side within 8.0 mm in total
+ok     12.15 mm over the edge at (15.12, 38.13)  from U1.1[F] LED_A
+ok     13.76 mm over the edge at (15.00, 38.50)  from U1.2[F] N
+ok     13.87 mm over the edge at (17.50, 0.00)  from via@11.70,1.60[F] AC_LF
+ok     14.08 mm over the edge at (17.75, 0.00)  from track@11.70,1.60[F] AC_LF
+ok     14.34 mm over the edge at (18.00, 0.00)  from PS2.1[F] AC_LF
+ok     15.90 mm over the edge at (15.00, 39.10)  from U1.3[F] N (floating, via U1.2 0.76 mm from U1.3)
+
+== edges moved out 0.1 mm (cut at fab minimum): 170 boundary vertices, 47 HV-LV pairs inside range
+ok      8.28 mm (straight  7.53)  U1.1[F] LED_A <-> U1.6[F] ALARM_IN (floating, via U1.5 0.76 mm from U1.6)
+ok      9.91 mm (straight  7.63)  U1.1[F] LED_A <-> U1.5[F] ALARM_IN
+ok      9.91 mm (straight  7.63)  U1.2[F] N <-> U1.6[F] ALARM_IN (floating, via U1.5 0.76 mm from U1.6)
+-- over the edge (thickness 1.6 mm): 50 mains copper items checked, 44 have no edge point with LV copper on the other side within 8.0 mm in total
+ok     12.15 mm over the edge at (15.20, 38.17)  from U1.1[F] LED_A
+ok     13.73 mm over the edge at (15.10, 38.51)  from U1.2[F] N
+ok     13.93 mm over the edge at (17.75, -0.10)  from via@11.70,1.60[F] AC_LF
+ok     14.13 mm over the edge at (17.50, -0.10)  from track@11.70,1.60[F] AC_LF
+ok     14.42 mm over the edge at (18.00, -0.10)  from PS2.1[F] AC_LF
+ok     15.85 mm over the edge at (15.10, 39.10)  from U1.3[F] N (floating, via U1.2 0.76 mm from U1.3)
+
+RESULT: FAIL  shortest path 8.28 mm, over the edge 12.15 mm, vs target 8.0 mm (PD3)  [RELEASE gate]

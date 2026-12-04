@@ -1,0 +1,32 @@
+2026-11-24 19:49:08.038 INFO   Freerouting v2.5.0 (build-date: 2026-10-05)
+2026-11-24 19:49:08.299 INFO   Hardware: 16 CPU cores, 603 CPU score, 7964 MB RAM
+2026-11-24 19:49:08.300 WARN   GUI is disabled and you don't have a console available, so the only feedback from Freerouting is in the log.
+2026-11-24 19:49:09.613 INFO   [544900\ABCFE4] Loading board file 'rev-f.dsn'...
+2026-11-24 19:49:09.661 INFO   [544900\ABCFE4] Job '544900\ABCFE4' started at 2026-11-24T08:49:09.661002800Z.
+2026-11-24 19:49:09.720 INFO   [544900\ABCFE4] Pipeline thread limits: autorouter pass is single-threaded, optimizer.max_threads=15.
+2026-11-24 19:49:09.751 INFO   [544900\ABCFE4] Fanout stage started on board '8057c7afa0093f70e02f243c91dad445' with 8 of 9 SMD pins needing fanout (0 already connected, 1 netless).
+2026-11-24 19:49:09.981 INFO   [544900\ABCFE4] Fanout pass #1 on board '67d9e89f60487e7245f9ef8871df4475' completed in 0.22 seconds with 8 SMD pins fanouted, 0 not routed, 0 insert errors, +4 extra vias (0 SMD pins still to check in pass, ripup costs=100).
+2026-11-24 19:49:10.002 INFO   [544900\ABCFE4] Fanout pass #2 on board '67d9e89f60487e7245f9ef8871df4475' completed in 0.01 seconds with 0 SMD pins fanouted, 0 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=200).
+2026-11-24 19:49:10.004 INFO   [544900\ABCFE4] Fanout stage completed: started with 8 total SMD pins, completed in 0.25 seconds, escaped pins: 8/8 (100.0%), using 0.25 total CPU seconds, 0.10 GB total allocated, and 169.2 MB peak heap usage.
+2026-11-24 19:49:10.026 INFO   [544900\ABCFE4] Auto-routing stage started on board '67d9e89f60487e7245f9ef8871df4475' with baseline score 62.89 for 48 unrouted items.
+2026-11-24 19:49:10.676 INFO   [544900\ABCFE4] Auto-routing pass #1 on board '67d9e89f60487e7245f9ef8871df4475' was completed in 0.63 seconds with score 974.84 (1 unrouted and 0 violations), using 0.91 CPU seconds and the job allocated 0.57 GB of memory so far.
+2026-11-24 19:49:10.741 INFO   [544900\ABCFE4] Auto-routing pass #2 on board '1c92ee9f535ba1bd082c246f32bf63ca' was completed in 0.04 seconds with score 1000.00 (0 unrouted and 0 violations), using 0.91 CPU seconds and the job allocated 0.57 GB of memory so far.
+2026-11-24 19:49:10.766 INFO   [544900\ABCFE4] Auto-routing pass #3 on board 'f6a442af5b7eb6b4ca5bd7d040e98d29' was completed in 0.01 seconds with score 1000.00 (0 unrouted and 0 violations), using 0.91 CPU seconds and the job allocated 0.57 GB of memory so far.
+2026-11-24 19:49:10.802 INFO   [544900\ABCFE4] Auto-routing stage completed: started with 52 unrouted nets, completed in 1.07 seconds, final score: 1000.00 (0 unrouted and 0 violations), using 0.91 total CPU seconds, 0.57 GB total allocated, and 48.9 MB peak heap usage.
+2026-11-24 19:49:10.853 INFO   [544900\ABCFE4] Optimization stage started on board 'f6a442af5b7eb6b4ca5bd7d040e98d29'. Baseline router score: 1000.00, optimizer score: 757.65, incomplete connections: 0, clearance violations: 0.
+2026-11-24 19:49:11.719 INFO   [544900\ABCFE4] Stopping optimization pass #1 early after 12 consecutive items could not be improved.
+2026-11-24 19:49:11.757 INFO   [544900\ABCFE4] Optimizer pass #1 on board '2a59294ed0476241c3d905787f64438a' was completed in 0.86 seconds with the score of 770.41 (0 unrouted and 0 violations).
+2026-11-24 19:49:11.772 INFO   [544900\ABCFE4] Optimizer pass #1: optimizer score 757.65 -> 770.41 (IMPROVED, 1.6835%), router score: 1000.00, incomplete connections: 0, clearance violations: 0.
+2026-11-24 19:49:11.772 INFO   [544900\ABCFE4] Stopping optimizer because the improvement in this pass (1.6835%) is below the threshold (2.50%).
+2026-11-24 19:49:11.788 INFO   [544900\ABCFE4] Optimization stage completed:. Baseline router score: 1000.00, baseline optimizer score: 757.65, final router score: 1000.00, final optimizer score: 770.41, completed in 0.93 seconds, using 3.72 total CPU seconds, 2.41 GB total allocated, and 387.1 MB peak heap usage.
+2026-11-24 19:49:11.794 INFO   [544900\ABCFE4] Job '544900\ABCFE4' finished with state: COMPLETED (elapsed: 2.13 seconds, finished at UTC: 2026-11-24T08:49:11.793511600Z).
+2026-11-24 19:49:11.838 INFO   Saving output file 'C:\Users\ssuka\Documents\smoke-alert-firmware\pcb\rev-F\rev-f.ses' (SES)...
+2026-11-24 19:49:11.840 INFO   Successfully saved output file 'C:\Users\ssuka\Documents\smoke-alert-firmware\pcb\rev-F\rev-f.ses' (19254 bytes).
+
+????????????????????????????????????????????????????????????????????
+?           Thank you for using Freerouting!                       ?
+?                                                                  ?
+?  If you would like to support the project, please visit          ?
+?  https://www.freerouting.app/donate.html                         ?
+?  Every contribution helps keep this project open and active!     ?
+????????????????????????????????????????????????????????????????????

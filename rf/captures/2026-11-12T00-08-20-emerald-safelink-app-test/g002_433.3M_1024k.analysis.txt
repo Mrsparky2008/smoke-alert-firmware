@@ -1,0 +1,48 @@
+[102;92m[[30mInput[92m][0m Test mode active. Reading samples from file: g002_433.3M_1024k.cu8
+rtl_433 version 25.12 branch  at 202512121350 inputs file rtl_tcp RTL-SDR
+Detected OOK package	@0.001001s
+Analyzing pulses...
+Total count:  828,  width: 1534.85 ms		(1571687 S)
+Pulse width distribution:
+ [ 0] count:    2,  width:  612 us [552;673]	( 627 S)
+ [ 1] count:  824,  width: 1226 us [1047;1229]	(1255 S)
+ [ 2] count:    1,  width:  438 us [438;438]	( 449 S)
+ [ 3] count:    1,  width:   91 us [91;91]	(  93 S)
+Gap width distribution:
+ [ 0] count:  792,  width:  601 us [593;717]	( 615 S)
+ [ 1] count:   15,  width:  866 us [752;1055]	( 887 S)
+ [ 2] count:    1,  width:   42 us [42;42]	(  43 S)
+ [ 3] count:   11,  width: 2026 us [1721;2307]	(2075 S)
+ [ 4] count:    2,  width:  342 us [327;357]	( 350 S)
+ [ 5] count:    4,  width: 1298 us [1209;1445]	(1329 S)
+ [ 6] count:    2,  width: 2714 us [2569;2858]	(2779 S)
+Pulse+gap period distribution:
+ [ 0] count:    2,  width: 1320 us [1267;1374]	(1352 S)
+ [ 1] count:  807,  width: 1832 us [1819;2280]	(1876 S)
+ [ 2] count:    2,  width:  464 us [448;480]	( 475 S)
+ [ 3] count:   13,  width: 3250 us [2671;3796]	(3328 S)
+ [ 4] count:    2,  width: 2464 us [2435;2494]	(2523 S)
+ [ 5] count:    1,  width: 4086 us [4086;4086]	(4184 S)
+Gap+pulse period distribution:
+ [ 0] count:    1,  width:  673 us [673;673]	( 689 S)
+ [ 1] count:  807,  width: 1832 us [1812;2280]	(1876 S)
+ [ 2] count:    3,  width: 1247 us [1070;1404]	(1277 S)
+ [ 3] count:   11,  width: 3330 us [2979;3795]	(3410 S)
+ [ 4] count:    1,  width:  879 us [879;879]	( 900 S)
+ [ 5] count:    4,  width: 2523 us [2435;2672]	(2584 S)
+ [ 6] count:    1,  width: 4086 us [4086;4086]	(4184 S)
+Timing distribution:
+ [ 0] count:  794,  width:  601 us [552;717]	( 615 S)
+ [ 1] count:  829,  width: 1226 us [1047;1445]	(1255 S)
+ [ 2] count:    3,  width:  374 us [327;438]	( 383 S)
+ [ 3] count:    1,  width:   91 us [91;91]	(  93 S)
+ [ 4] count:   14,  width:  853 us [752;930]	( 873 S)
+ [ 5] count:    1,  width:   42 us [42;42]	(  43 S)
+ [ 6] count:   11,  width: 2026 us [1721;2307]	(2075 S)
+ [ 7] count:    2,  width: 2714 us [2569;2858]	(2779 S)
+ [ 8] count:    1,  width: 12286 us [12286;12286]	(12581 S)
+Level estimates [high, low]:  18454,   8275
+RSSI: 0.5 dB SNR: 3.0 dB Noise: -3.0 dB
+Frequency offsets [F1, F2]:    -674,      0	(-10.5 kHz, +0.0 kHz)
+Guessing modulation: No clue...
+

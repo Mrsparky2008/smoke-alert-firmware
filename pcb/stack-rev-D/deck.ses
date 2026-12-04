@@ -1,0 +1,204 @@
+(session deck
+  (base_design deck)
+  (placement
+    (resolution um 10)
+    (component "MountingHole_3.2mm_M3"
+      (place H4 319700 -1082200 front 0)
+      (place H3 41600 -1082200 front 0)
+      (place H2 319700 -26600 front 0)
+      (place H1 41600 -26600 front 0)
+    )
+    (component "PinHeader_1x08_P2.54mm_Vertical"
+      (place J5 91000 -1035000 front 90)
+    )
+    (component "C_1206_3216Metric"
+      (place C1 240000 -135000 front 90)
+    )
+    (component "R_1206_3216Metric"
+      (place R3 280000 -135000 front 90)
+    )
+    (component "PinSocket_1x16_P2.54mm_Vertical"
+      (place J2 333070 -72600 front 0)
+      (place J1 28270 -72600 front 0)
+    )
+  )
+  (was_is
+  )
+  (routes 
+    (resolution um 10)
+    (parser
+      (host_cad "KiCad's Pcbnew")
+      (host_version "10.0.8")
+    )
+    (library_out 
+      (padstack "Via[0-1]_800:400_um"
+        (shape
+          (circle F.Cu 8000 0 0)
+        )
+        (shape
+          (circle B.Cu 8000 0 0)
+        )
+        (attach off)
+      )
+      (padstack "Via[0-1]_1000:500_um"
+        (shape
+          (circle F.Cu 10000 0 0)
+        )
+        (shape
+          (circle B.Cu 10000 0 0)
+        )
+        (attach off)
+      )
+    )
+    (network_out 
+      (net "3V3"
+        (wire
+          (path F.Cu 4000
+            333070 -72600
+            320053 -72600
+          )
+        )
+        (wire
+          (path F.Cu 4000
+            320053 -72600
+            320053 -80322
+            280000 -120375
+          )
+        )
+        (wire
+          (path B.Cu 4000
+            28270 -123400
+            79070 -72600
+            333070 -72600
+          )
+        )
+      )
+      (net IO21
+        (wire
+          (path B.Cu 4000
+            13754 -457471
+            13754 -830754
+            218000 -1035000
+          )
+        )
+        (wire
+          (path B.Cu 3000
+            11849 -450967
+            11849 -455566
+            13754 -457471
+          )
+        )
+        (wire
+          (path B.Cu 4000
+            13754 -432071
+            13754 -449062
+            11849 -450967
+          )
+        )
+        (wire
+          (path B.Cu 3000
+            11849 -425567
+            11849 -430166
+            13754 -432071
+          )
+        )
+        (wire
+          (path B.Cu 4000
+            13754 -406671
+            13754 -423662
+            11849 -425567
+          )
+        )
+        (wire
+          (path B.Cu 3000
+            11849 -400167
+            11849 -404766
+            13754 -406671
+          )
+        )
+        (wire
+          (path B.Cu 4000
+            13754 -381271
+            13754 -398262
+            11849 -400167
+          )
+        )
+        (wire
+          (path B.Cu 3000
+            11849 -374767
+            11849 -379366
+            13754 -381271
+          )
+        )
+        (wire
+          (path B.Cu 4000
+            13754 -355871
+            13754 -372862
+            11849 -374767
+          )
+        )
+        (wire
+          (path B.Cu 3000
+            11849 -349367
+            11849 -353966
+            13754 -355871
+          )
+        )
+        (wire
+          (path B.Cu 4000
+            28270 -199600
+            11849 -216021
+            11849 -349367
+          )
+        )
+      )
+      (net IO39
+        (wire
+          (path B.Cu 4000
+            28270 -326600
+            243400 -541730
+            243400 -1035000
+          )
+        )
+      )
+      (net VBUS
+        (wire
+          (path B.Cu 8000
+            116400 -1035000
+            91000 -1035000
+          )
+        )
+        (wire
+          (path F.Cu 8000
+            28270 -453600
+            91000 -516330
+            91000 -1035000
+          )
+        )
+      )
+      (net IO32
+        (wire
+          (path F.Cu 4000
+            240000 -149750
+            192600 -197150
+            192600 -1035000
+          )
+        )
+        (wire
+          (path F.Cu 4000
+            333070 -123400
+            306225 -123400
+            280000 -149625
+          )
+        )
+        (wire
+          (path F.Cu 4000
+            280000 -149625
+            240125 -149625
+            240000 -149750
+          )
+        )
+      )
+    )
+  )
+)

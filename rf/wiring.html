@@ -1,0 +1,265 @@
+<title>Emerald RF Tap Wiring</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Archivo:wght@600;800&display=swap">
+<style>
+/* Layout: one bench sheet, a column of numbered steps, each with its own drawn diagram. Engineering-drawing feel: blueprint ink on paper. */
+:root{
+  --paper:#f5f7f8; --sheet:#ffffff; --ink:#14242e; --muted:#55707e; --line:#c9d6dd;
+  --accent:#1f6f8b; --gnd:#1b1b1b; --vcc:#c62828; --sig:#1f6f8b; --warn-bg:#fff1e6; --warn:#b4480b; --ok:#2e7d4f;
+  --pcb:#1d6f86; --pcb2:#2b8aa5; --chip:#22303a; --pad:#d9dde0;
+  --display:"Archivo",system-ui,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0f171c; --sheet:#152129; --ink:#e3edf2; --muted:#93aab6; --line:#2b3d47;
+  --accent:#6cc3df; --gnd:#e6e6e6; --vcc:#ff7a70; --sig:#6cc3df; --warn-bg:#3a2414; --warn:#ffb27a; --ok:#7fd3a0;
+  --pcb:#1d6f86; --pcb2:#2b8aa5; --chip:#0b1115; --pad:#b9c2c7; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0f171c; --sheet:#152129; --ink:#e3edf2; --muted:#93aab6; --line:#2b3d47;
+  --accent:#6cc3df; --gnd:#e6e6e6; --vcc:#ff7a70; --sig:#6cc3df; --warn-bg:#3a2414; --warn:#ffb27a; --ok:#7fd3a0;
+  --pcb:#1d6f86; --pcb2:#2b8aa5; --chip:#0b1115; --pad:#b9c2c7; color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:900px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,5vw,38px);line-height:1.1;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:20px;margin:0;text-wrap:balance}
+p{margin:0;max-width:68ch}
+.lede{color:var(--muted)}
+.danger{background:var(--warn-bg);color:var(--ink);border-left:4px solid var(--warn);padding:14px 16px;border-radius:4px;display:grid;gap:6px}
+.danger strong{color:var(--warn)}
+section.step{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:18px;display:grid;gap:12px;min-width:0}
+.stephead{display:flex;gap:12px;align-items:baseline}
+.num{font-family:var(--mono);font-weight:500;color:var(--accent);font-size:14px}
+.fig{overflow-x:auto;border:1px dashed var(--line);border-radius:4px;background:var(--paper)}
+.fig svg{display:block;min-width:620px;width:100%;height:auto}
+ol,ul{margin:0;padding-left:1.25em;display:grid;gap:4px;max-width:70ch}
+code,.mono{font-family:var(--mono);font-size:13px}
+table{border-collapse:collapse;font-size:14px;min-width:460px}
+.tbl{overflow-x:auto}
+th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.chip{display:inline-block;font-family:var(--mono);font-size:12px;padding:1px 7px;border-radius:999px;border:1px solid currentColor}
+.c-gnd{color:var(--gnd)} .c-vcc{color:var(--vcc)} .c-sig{color:var(--sig)} .c-ok{color:var(--ok)}
+.svg-ink{fill:var(--ink)} .svg-muted{fill:var(--muted)}
+footer{color:var(--muted);font-size:13px}
+</style>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">Smoke Alert · RF bench · 12 Nov 2026</span>
+  <h1>Tapping the Emerald RF module with the logic analyzer</h1>
+  <p class="lede">Goal: read the SPI traffic between the alarm's main chip and the Holtek BC3602 radio on the plug-in module, so we see every packet byte (and any battery value) before it goes on air.</p>
+</header>
+
+<div class="danger">
+  <p><strong>240 V must be fully disconnected the whole time.</strong> The Emerald base runs from a capacitor-dropper supply with no isolation. On mains, every pad on the board, battery leads included, sits at mains potential. The analyzer's GND is the PC's USB ground. Connect it to a powered-from-mains alarm and you short live circuitry through the PC.</p>
+  <p>Run the alarm from its own backup battery (or the bench supply on B1+/B1−) only. Remove L, N and IO wires from the base terminals before you start.</p>
+</div>
+
+<!-- STEP 1 -->
+<section class="step">
+  <div class="stephead"><span class="num">STEP 1</span><h2>The whole chain</h2></div>
+  <p>Four boxes, one direction. Nothing from the analyzer goes to the module's power pin. The analyzer only shares GND and listens on signal lines.</p>
+  <div class="fig">
+  <svg viewBox="0 0 860 300" role="img" aria-label="PC to logic analyzer to breakout board to RF module on the alarm base, powered from the backup battery">
+    <!-- PC -->
+    <rect x="16" y="96" width="120" height="96" rx="6" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.5"/>
+    <text x="76" y="138" text-anchor="middle" class="svg-ink" font-family="IBM Plex Sans" font-weight="600" font-size="15">PC</text>
+    <text x="76" y="158" text-anchor="middle" class="svg-muted" font-family="IBM Plex Mono" font-size="11">PulseView</text>
+    <!-- USB -->
+    <line x1="136" y1="144" x2="196" y2="144" stroke="var(--ink)" stroke-width="3"/>
+    <text x="166" y="134" text-anchor="middle" class="svg-muted" font-family="IBM Plex Mono" font-size="11">USB</text>
+    <!-- Analyzer -->
+    <rect x="196" y="104" width="130" height="80" rx="8" fill="var(--pcb)"/>
+    <text x="261" y="138" text-anchor="middle" fill="#fff" font-family="IBM Plex Sans" font-weight="600" font-size="13">Logic analyzer</text>
+    <text x="261" y="156" text-anchor="middle" fill="#dff3f9" font-family="IBM Plex Mono" font-size="11">8CH · 24 MHz</text>
+    <!-- ribbon -->
+    <path d="M326 144 C 360 144, 360 144, 392 144" stroke="var(--muted)" stroke-width="10" fill="none"/>
+    <text x="359" y="128" text-anchor="middle" class="svg-muted" font-family="IBM Plex Mono" font-size="11">10-way</text>
+    <!-- Breakout -->
+    <rect x="392" y="90" width="140" height="108" rx="6" fill="var(--chip)"/>
+    <text x="462" y="126" text-anchor="middle" fill="#fff" font-family="IBM Plex Sans" font-weight="600" font-size="13">Breakout board</text>
+    <text x="462" y="144" text-anchor="middle" fill="#cfd8dc" font-family="IBM Plex Mono" font-size="11">0–7 · CLK · GND</text>
+    <text x="462" y="162" text-anchor="middle" fill="#cfd8dc" font-family="IBM Plex Mono" font-size="11">jumper leads out</text>
+    <!-- leads -->
+    <line x1="532" y1="120" x2="640" y2="120" stroke="var(--sig)" stroke-width="2.5"/>
+    <line x1="532" y1="132" x2="640" y2="132" stroke="var(--sig)" stroke-width="2.5"/>
+    <line x1="532" y1="144" x2="640" y2="144" stroke="var(--sig)" stroke-width="2.5"/>
+    <line x1="532" y1="156" x2="640" y2="156" stroke="var(--sig)" stroke-width="2.5"/>
+    <line x1="532" y1="168" x2="640" y2="168" stroke="var(--gnd)" stroke-width="3"/>
+    <text x="586" y="110" text-anchor="middle" class="svg-muted" font-family="IBM Plex Mono" font-size="11">CH0–CH5</text>
+    <text x="586" y="186" text-anchor="middle" class="svg-muted" font-family="IBM Plex Mono" font-size="11">GND</text>
+    <!-- Alarm base + module -->
+    <rect x="640" y="60" width="204" height="170" rx="10" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.5"/>
+    <text x="742" y="82" text-anchor="middle" class="svg-ink" font-family="IBM Plex Sans" font-weight="600" font-size="13">Emerald alarm base</text>
+    <rect x="660" y="96" width="164" height="70" rx="4" fill="var(--pcb2)"/>
+    <text x="742" y="126" text-anchor="middle" fill="#fff" font-family="IBM Plex Sans" font-weight="600" font-size="12">RF module (BC3602)</text>
+    <text x="742" y="144" text-anchor="middle" fill="#e6f6fb" font-family="IBM Plex Mono" font-size="11">probe the 9 pads</text>
+    <!-- battery -->
+    <rect x="676" y="182" width="64" height="30" rx="4" fill="var(--chip)"/>
+    <text x="708" y="201" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="11">battery</text>
+    <text x="790" y="194" text-anchor="middle" class="svg-ink" font-family="IBM Plex Mono" font-size="11">B1+ / B1−</text>
+    <!-- mains crossed -->
+    <g transform="translate(742,262)">
+      <text x="0" y="0" text-anchor="middle" fill="var(--warn)" font-family="IBM Plex Mono" font-weight="500" font-size="12">L · N · IO  — DISCONNECTED</text>
+    </g>
+    <line x1="660" y1="248" x2="824" y2="270" stroke="var(--warn)" stroke-width="2"/>
+  </svg>
+  </div>
+</section>
+
+<!-- STEP 2 -->
+<section class="step">
+  <div class="stephead"><span class="num">STEP 2</span><h2>Find GND and VCC with the multimeter (module out, unpowered)</h2></div>
+  <p>Meter on continuity (beep). Module lying loose on the bench, nothing connected.</p>
+  <div class="fig">
+  <svg viewBox="0 0 860 330" role="img" aria-label="RF module top view showing the 9 pads, the CON1 2 by 4 header, C1 and the ground areas to test against">
+    <!-- module outline -->
+    <rect x="40" y="40" width="760" height="250" rx="10" fill="var(--pcb)"/>
+    <!-- antenna -->
+    <circle cx="90" cy="110" r="34" fill="none" stroke="#e0e0e0" stroke-width="10"/>
+    <text x="90" y="170" text-anchor="middle" fill="#e6f6fb" font-family="IBM Plex Mono" font-size="11">ATT1 antenna</text>
+    <!-- shield frame / ground -->
+    <rect x="170" y="62" width="330" height="206" rx="4" fill="var(--pcb2)" stroke="#e8eef0" stroke-width="4"/>
+    <text x="335" y="258" text-anchor="middle" fill="#e6f6fb" font-family="IBM Plex Mono" font-size="11">shield frame = GND (test here)</text>
+    <!-- chip -->
+    <rect x="290" y="110" width="80" height="80" rx="4" fill="var(--chip)"/>
+    <text x="330" y="155" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="12">BC3602</text>
+    <!-- crystal -->
+    <rect x="390" y="190" width="44" height="34" rx="3" fill="#cfd4d6"/>
+    <text x="412" y="240" text-anchor="middle" fill="#e6f6fb" font-family="IBM Plex Mono" font-size="10">Y1</text>
+    <!-- 9 pads -->
+    <g font-family="IBM Plex Mono" font-size="11">
+      <g fill="var(--pad)">
+        <rect x="520" y="70" width="56" height="16" rx="2"/><rect x="520" y="92" width="56" height="16" rx="2"/><rect x="520" y="114" width="56" height="16" rx="2"/>
+        <rect x="520" y="136" width="56" height="16" rx="2"/><rect x="520" y="158" width="56" height="16" rx="2"/><rect x="520" y="180" width="56" height="16" rx="2"/>
+        <rect x="520" y="202" width="56" height="16" rx="2"/><rect x="520" y="224" width="56" height="16" rx="2"/><rect x="520" y="246" width="56" height="16" rx="2"/>
+      </g>
+      <g fill="var(--chip)" text-anchor="middle">
+        <text x="548" y="82">1</text><text x="548" y="104">2</text><text x="548" y="126">3</text><text x="548" y="148">4</text><text x="548" y="170">5</text><text x="548" y="192">6</text><text x="548" y="214">7</text><text x="548" y="236">8</text><text x="548" y="258">9</text>
+      </g>
+    </g>
+    <text x="548" y="58" text-anchor="middle" fill="#e6f6fb" font-family="IBM Plex Mono" font-size="11">9 pads</text>
+    <!-- C1 -->
+    <rect x="600" y="214" width="20" height="34" rx="2" fill="#c9a77a"/>
+    <text x="610" y="270" text-anchor="middle" fill="#e6f6fb" font-family="IBM Plex Mono" font-size="11">C1</text>
+    <!-- CON1 2x4 -->
+    <g>
+      <rect x="650" y="70" width="110" height="180" rx="4" fill="var(--chip)"/>
+      <g fill="#e8d18a">
+        <rect x="672" y="88" width="18" height="18" rx="2"/><rect x="720" y="88" width="18" height="18" rx="2"/>
+        <rect x="672" y="128" width="18" height="18" rx="2"/><rect x="720" y="128" width="18" height="18" rx="2"/>
+        <rect x="672" y="168" width="18" height="18" rx="2"/><rect x="720" y="168" width="18" height="18" rx="2"/>
+        <rect x="672" y="208" width="18" height="18" rx="2"/><rect x="720" y="208" width="18" height="18" rx="2"/>
+      </g>
+      <text x="705" y="62" text-anchor="middle" fill="#e6f6fb" font-family="IBM Plex Mono" font-size="11">CON1 (2×4)</text>
+    </g>
+    <!-- callouts -->
+    <text x="430" y="312" text-anchor="middle" class="svg-ink" font-family="IBM Plex Sans" font-size="13">Black probe on the shield frame. Touch each pad 1–9 with red: the one that beeps is GND.</text>
+  </svg>
+  </div>
+  <ol>
+    <li><b>GND:</b> black probe on the metal shield frame (or the antenna's ground end). Red probe on pads 1 to 9 in turn. The pad that beeps is <span class="chip c-gnd">GND</span>.</li>
+    <li><b>VCC:</b> black probe on one end of <b>C1</b>, red on each pad. Swap to C1's other end and repeat. The pad that connects to the C1 end that is <i>not</i> GND is <span class="chip c-vcc">VCC</span>.</li>
+    <li>Do the same on CON1 if you want the header mapped too. The 9 pads and CON1 carry the same signals.</li>
+    <li>Write the two pad numbers down. Every other pad is a signal: <span class="chip c-sig">S</span>.</li>
+  </ol>
+</section>
+
+<!-- STEP 3 -->
+<section class="step">
+  <div class="stephead"><span class="num">STEP 3</span><h2>Attach the leads to the pads</h2></div>
+  <p>Once the module is back in the base, CON1 is plugged in and hidden. The 9 pads stay exposed, so connect to those. Easiest reliable method: tin each pad and solder a short length of thin wire (30 AWG wire-wrap or a cut Dupont lead), then plug those into the breakout. Micro grabbers work too if they fit without bridging two pads.</p>
+  <div class="fig">
+  <svg viewBox="0 0 860 330" role="img" aria-label="Wiring from the breakout board to the module pads: GND to the GND pad, CH0 to CH5 to the six signal pads, VCC pad left unconnected">
+    <!-- breakout -->
+    <rect x="30" y="40" width="200" height="250" rx="8" fill="var(--chip)"/>
+    <text x="130" y="66" text-anchor="middle" fill="#fff" font-family="IBM Plex Sans" font-weight="600" font-size="13">Breakout board</text>
+    <g font-family="IBM Plex Mono" font-size="12" fill="#fff">
+      <text x="196" y="98" text-anchor="end">CH0</text><text x="196" y="128" text-anchor="end">CH1</text><text x="196" y="158" text-anchor="end">CH2</text>
+      <text x="196" y="188" text-anchor="end">CH3</text><text x="196" y="218" text-anchor="end">CH4</text><text x="196" y="248" text-anchor="end">CH5</text>
+      <text x="196" y="278" text-anchor="end">GND</text>
+    </g>
+    <g fill="#e8d18a"><circle cx="214" cy="94" r="5"/><circle cx="214" cy="124" r="5"/><circle cx="214" cy="154" r="5"/><circle cx="214" cy="184" r="5"/><circle cx="214" cy="214" r="5"/><circle cx="214" cy="244" r="5"/><circle cx="214" cy="274" r="5"/></g>
+    <text x="70" y="160" fill="#9fb0b8" font-family="IBM Plex Mono" font-size="11">CH6, CH7,</text>
+    <text x="70" y="176" fill="#9fb0b8" font-family="IBM Plex Mono" font-size="11">CLK unused</text>
+    <!-- module pads -->
+    <rect x="600" y="40" width="230" height="250" rx="8" fill="var(--pcb)"/>
+    <text x="715" y="66" text-anchor="middle" fill="#fff" font-family="IBM Plex Sans" font-weight="600" font-size="13">RF module, 9 pads</text>
+    <g fill="var(--pad)">
+      <rect x="620" y="84" width="46" height="16" rx="2"/><rect x="620" y="106" width="46" height="16" rx="2"/><rect x="620" y="128" width="46" height="16" rx="2"/>
+      <rect x="620" y="150" width="46" height="16" rx="2"/><rect x="620" y="172" width="46" height="16" rx="2"/><rect x="620" y="194" width="46" height="16" rx="2"/>
+      <rect x="620" y="216" width="46" height="16" rx="2"/><rect x="620" y="238" width="46" height="16" rx="2"/><rect x="620" y="260" width="46" height="16" rx="2"/>
+    </g>
+    <g font-family="IBM Plex Mono" font-size="11" fill="#fff">
+      <text x="680" y="96">S</text><text x="680" y="118">S</text><text x="680" y="140">S</text><text x="680" y="162">VCC · leave free</text>
+      <text x="680" y="184">S</text><text x="680" y="206">S</text><text x="680" y="228">S</text><text x="680" y="250">GND</text><text x="680" y="272">(spare)</text>
+    </g>
+    <!-- wires -->
+    <g fill="none" stroke-width="2.5">
+      <path d="M219 94 C 420 94, 420 92, 620 92" stroke="var(--sig)"/>
+      <path d="M219 124 C 420 124, 420 114, 620 114" stroke="var(--sig)"/>
+      <path d="M219 154 C 420 154, 420 136, 620 136" stroke="var(--sig)"/>
+      <path d="M219 184 C 420 184, 420 180, 620 180" stroke="var(--sig)"/>
+      <path d="M219 214 C 420 214, 420 202, 620 202" stroke="var(--sig)"/>
+      <path d="M219 244 C 420 244, 420 224, 620 224" stroke="var(--sig)"/>
+      <path d="M219 274 C 420 274, 420 246, 620 246" stroke="var(--gnd)" stroke-width="3.5"/>
+    </g>
+    <text x="420" y="312" text-anchor="middle" class="svg-ink" font-family="IBM Plex Sans" font-size="13">Pad positions here are an example. Use the GND and VCC pads you found in step 2.</text>
+  </svg>
+  </div>
+  <div class="tbl">
+  <table>
+    <thead><tr><th>Breakout</th><th>Goes to</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td><span class="chip c-gnd">GND</span></td><td>the GND pad</td><td>Connect this one first, before any channel lead.</td></tr>
+      <tr><td><span class="chip c-sig">CH0–CH5</span></td><td>the six signal pads, any order</td><td>Note which channel went to which pad number.</td></tr>
+      <tr><td>—</td><td><span class="chip c-vcc">VCC pad</span></td><td>Leave unconnected. The analyzer only listens.</td></tr>
+      <tr><td>CH6, CH7, CLK</td><td>nothing</td><td>Spare. Use CH6 on the spare pad if there is a ninth signal.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section class="step">
+  <div class="stephead"><span class="num">STEP 4</span><h2>Record a TEST press in PulseView</h2></div>
+  <ol>
+    <li>Module back in the base. Base on battery only, mains wires off. Breakout leads attached.</li>
+    <li>Analyzer USB into the PC. In PulseView choose the <span class="mono">fx2lafw</span> device (Claude installs this with you).</li>
+    <li>Sample rate <span class="mono">8 MHz</span>, samples <span class="mono">100 M</span> (about 12 s). Enable CH0–CH5 only.</li>
+    <li>Press <b>Run</b>, then hold the alarm's <b>TEST</b> button for 3 seconds. Let the run finish.</li>
+    <li>Look for the line with dense regular bursts: that is the SPI clock (<span class="mono">SCK</span>). The line that drops low around each burst is chip-select (<span class="mono">CSN</span>). The busy line that changes with the clock is data (<span class="mono">SDIO</span>).</li>
+    <li>Save the capture (<span class="mono">.sr</span>) into <span class="mono">smoke-alert-firmware\rf\captures\</span>. Claude adds the SPI decoder and reads the bytes.</li>
+  </ol>
+</section>
+
+<!-- STEP 5 -->
+<section class="step">
+  <div class="stephead"><span class="num">STEP 5 · later</span><h2>Low-battery sweep with the bench supply</h2></div>
+  <p>For the battery question. Only after you have read the battery pack's label, so we set the right voltage range.</p>
+  <div class="fig">
+  <svg viewBox="0 0 860 220" role="img" aria-label="Bench supply connected to B1 plus and B1 minus in place of the battery pack, mains disconnected">
+    <rect x="40" y="50" width="200" height="120" rx="8" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.5"/>
+    <text x="140" y="96" text-anchor="middle" class="svg-ink" font-family="IBM Plex Sans" font-weight="600" font-size="14">Bench supply</text>
+    <text x="140" y="118" text-anchor="middle" class="svg-muted" font-family="IBM Plex Mono" font-size="11">current limit ~100 mA</text>
+    <circle cx="210" cy="146" r="8" fill="var(--vcc)"/><text x="190" y="150" text-anchor="end" class="svg-ink" font-family="IBM Plex Mono" font-size="11">+</text>
+    <circle cx="70" cy="146" r="8" fill="var(--gnd)"/><text x="88" y="150" class="svg-ink" font-family="IBM Plex Mono" font-size="11">−</text>
+    <rect x="560" y="40" width="260" height="140" rx="10" fill="var(--pcb2)"/>
+    <text x="690" y="70" text-anchor="middle" fill="#fff" font-family="IBM Plex Sans" font-weight="600" font-size="13">Alarm base (pack unplugged)</text>
+    <circle cx="610" cy="120" r="9" fill="var(--pad)"/><text x="610" y="148" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="12">B1+</text>
+    <circle cx="770" cy="120" r="9" fill="var(--pad)"/><text x="770" y="148" text-anchor="middle" fill="#fff" font-family="IBM Plex Mono" font-size="12">B1−</text>
+    <path d="M210 146 C 400 146, 420 120, 601 120" stroke="var(--vcc)" stroke-width="3" fill="none"/>
+    <path d="M70 154 C 70 205, 770 205, 770 129" stroke="var(--gnd)" stroke-width="3" fill="none"/>
+    <text x="690" y="170" text-anchor="middle" fill="#ffd9c2" font-family="IBM Plex Mono" font-size="11">L · N · IO disconnected</text>
+  </svg>
+  </div>
+  <ul>
+    <li>Start at the pack's rated voltage, then step down in small steps. At each step hold TEST and record (SDR and logic analyzer both, if wired).</li>
+    <li>Label each recording with the voltage, e.g. <span class="mono">emerald-A-test-2v9</span>.</li>
+    <li>Stop when the alarm chirps low battery. Record that chirp too: it may be the only time a battery packet goes out.</li>
+  </ul>
+</section>
+
+<footer>Holtek BC3602 identified from the module silkscreen. Pad functions are unknown until step 2 is done. If a reading surprises you, stop and send a photo before powering anything.</footer>
+</div>

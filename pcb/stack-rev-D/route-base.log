@@ -1,0 +1,55 @@
+2026-11-24 15:45:15.186 INFO   Freerouting v2.5.0 (build-date: 2026-10-05)
+2026-11-24 15:45:15.443 INFO   Hardware: 16 CPU cores, 616 CPU score, 7964 MB RAM
+2026-11-24 15:45:15.444 WARN   GUI is disabled and you don't have a console available, so the only feedback from Freerouting is in the log.
+2026-11-24 15:45:16.749 INFO   [31EE9D\FF765B] Loading board file 'base.dsn'...
+2026-11-24 15:45:16.794 INFO   [31EE9D\FF765B] Job '31EE9D\FF765B' started at 2026-11-24T04:45:16.794744800Z.
+2026-11-24 15:45:16.848 INFO   [31EE9D\FF765B] Pipeline thread limits: autorouter pass is single-threaded, optimizer.max_threads=15.
+2026-11-24 15:45:16.870 INFO   [31EE9D\FF765B] Fanout stage started on board 'efdcef738713dc640e9612beafc6e45b' with 8 of 9 SMD pins needing fanout (0 already connected, 1 netless).
+2026-11-24 15:45:17.071 INFO   [31EE9D\FF765B] Fanout pass #1 on board '5255ab31171267aaac1a6b6c543b19d4' completed in 0.19 seconds with 8 SMD pins fanouted, 0 not routed, 0 insert errors, +2 extra vias (0 SMD pins still to check in pass, ripup costs=100).
+2026-11-24 15:45:17.106 INFO   [31EE9D\FF765B] Fanout pass #2 on board '70a1bd9293dc731bbc25e0ad75068fbb' completed in 0.03 seconds with 1 SMD pin fanouted, 0 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=200).
+2026-11-24 15:45:17.126 INFO   [31EE9D\FF765B] Fanout pass #3 on board '70a1bd9293dc731bbc25e0ad75068fbb' completed in 0.01 seconds with 0 SMD pins fanouted, 0 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=300).
+2026-11-24 15:45:17.127 INFO   [31EE9D\FF765B] Fanout stage completed: started with 8 total SMD pins, completed in 0.26 seconds, escaped pins: 8/8 (100.0%), using 0.27 total CPU seconds, 0.12 GB total allocated, and 177.2 MB peak heap usage.
+2026-11-24 15:45:17.135 INFO   [31EE9D\FF765B] Auto-routing stage started on board '70a1bd9293dc731bbc25e0ad75068fbb' with baseline score 108.84 for 41 unrouted items.
+2026-11-24 15:45:17.555 INFO   [31EE9D\FF765B] Auto-routing pass #1 on board '70a1bd9293dc731bbc25e0ad75068fbb' was completed in 0.40 seconds with score 945.58 (2 unrouted and 0 violations).
+2026-11-24 15:45:17.605 INFO   [31EE9D\FF765B] Auto-routing pass #2 on board '469ea5ab6d4e6eda5ca5a31fed718cfa' was completed in 0.04 seconds with score 972.79 (1 unrouted and 0 violations).
+2026-11-24 15:45:17.632 INFO   [31EE9D\FF765B] Auto-routing pass #3 on board '6a0bf44e16d3d7a94eb8ec7205eb81dd' was completed in 0.02 seconds with score 972.79 (1 unrouted and 0 violations).
+2026-11-24 15:45:17.653 INFO   [31EE9D\FF765B] Auto-routing pass #4 on board '6a0bf44e16d3d7a94eb8ec7205eb81dd' was completed in 0.02 seconds with score 972.79 (1 unrouted and 0 violations).
+2026-11-24 15:45:17.676 INFO   [31EE9D\FF765B] Auto-routing pass #5 on board '6a0bf44e16d3d7a94eb8ec7205eb81dd' was completed in 0.02 seconds with score 972.79 (1 unrouted and 0 violations).
+2026-11-24 15:45:17.708 INFO   [31EE9D\FF765B] Auto-routing pass #6 on board '6a0bf44e16d3d7a94eb8ec7205eb81dd' was completed in 0.03 seconds with score 972.79 (1 unrouted and 0 violations).
+2026-11-24 15:45:17.730 INFO   [31EE9D\FF765B] Auto-routing pass #7 on board '6a0bf44e16d3d7a94eb8ec7205eb81dd' was completed in 0.02 seconds with score 972.79 (1 unrouted and 0 violations).
+2026-11-24 15:45:17.748 INFO   [31EE9D\FF765B] Auto-routing pass #8 on board '6a0bf44e16d3d7a94eb8ec7205eb81dd' was completed in 0.02 seconds with score 972.79 (1 unrouted and 0 violations).
+2026-11-24 15:45:17.765 INFO   [31EE9D\FF765B] Auto-routing pass #9 on board '6a0bf44e16d3d7a94eb8ec7205eb81dd' was completed in 0.01 seconds with score 972.79 (1 unrouted and 0 violations).
+2026-11-24 15:45:17.781 INFO   [31EE9D\FF765B] Auto-routing pass #10 on board '6a0bf44e16d3d7a94eb8ec7205eb81dd' was completed in 0.01 seconds with score 972.79 (1 unrouted and 0 violations).
+2026-11-24 15:45:17.801 INFO   [31EE9D\FF765B] Auto-routing pass #11 on board '6a0bf44e16d3d7a94eb8ec7205eb81dd' was completed in 0.01 seconds with score 972.79 (1 unrouted and 0 violations), using 0.92 CPU seconds and the job allocated 0.70 GB of memory so far.
+2026-11-24 15:45:17.820 INFO   [31EE9D\FF765B] Auto-routing pass #12 on board '6a0bf44e16d3d7a94eb8ec7205eb81dd' was completed in 0.01 seconds with score 972.79 (1 unrouted and 0 violations), using 0.92 CPU seconds and the job allocated 0.70 GB of memory so far.
+2026-11-24 15:45:17.836 INFO   [31EE9D\FF765B] Auto-routing pass #13 on board '6a0bf44e16d3d7a94eb8ec7205eb81dd' was completed in 0.01 seconds with score 972.79 (1 unrouted and 0 violations), using 0.92 CPU seconds and the job allocated 0.70 GB of memory so far.
+2026-11-24 15:45:17.852 INFO   [31EE9D\FF765B] Auto-routing pass #14 on board '6a0bf44e16d3d7a94eb8ec7205eb81dd' was completed in 0.01 seconds with score 972.79 (1 unrouted and 0 violations), using 0.92 CPU seconds and the job allocated 0.70 GB of memory so far.
+2026-11-24 15:45:17.859 INFO   [31EE9D\FF765B] Last-mile rip-up removed 4 blocking trace(s) or via(s) around 1 remaining connection(s).
+2026-11-24 15:45:17.922 INFO   [31EE9D\FF765B] Auto-routing pass #15 on board '9c807a51b607cc241901d9c3708e9428' was completed in 0.05 seconds with score 972.79 (1 unrouted and 0 violations), using 0.92 CPU seconds and the job allocated 0.70 GB of memory so far.
+2026-11-24 15:45:17.957 INFO   [31EE9D\FF765B] Auto-routing pass #16 on board '3cfb8a9008ed5a4749468ba9babab4ad' was completed in 0.02 seconds with score 972.79 (1 unrouted and 0 violations), using 0.92 CPU seconds and the job allocated 0.70 GB of memory so far.
+2026-11-24 15:45:17.980 INFO   [31EE9D\FF765B] Auto-routing pass #17 on board '3cfb8a9008ed5a4749468ba9babab4ad' was completed in 0.02 seconds with score 972.79 (1 unrouted and 0 violations), using 0.92 CPU seconds and the job allocated 0.70 GB of memory so far.
+2026-11-24 15:45:18.005 INFO   [31EE9D\FF765B] Auto-routing pass #18 on board '3cfb8a9008ed5a4749468ba9babab4ad' was completed in 0.02 seconds with score 972.79 (1 unrouted and 0 violations), using 0.92 CPU seconds and the job allocated 0.70 GB of memory so far.
+2026-11-24 15:45:18.013 INFO   [31EE9D\FF765B] Last-mile rip-up removed 4 blocking trace(s) or via(s) around 1 remaining connection(s).
+2026-11-24 15:45:18.015 INFO   [31EE9D\FF765B] The router's best score (972.79) has not improved by more than 0.5 points since pass #8. Stopping the auto-router after 18 passes (1 item still unconnected).
+The following connections could not be routed -- please review your design (e.g. check pad clearances, trace width rules, and available routing space):
+  Net 'N' (3 unrouted connections):
+    - PS3-3  ->  PS2-1
+    - PS3-1  ->  PS3-3
+    - PS2-1  ->  R9-2
+  Net 'AC_LF' (1 unrouted connection):
+    - PS2-2  ->  F1-2
+  Net 'TEST_SRC' (1 unrouted connection):
+    - PS3-4  ->  U2-4
+2026-11-24 15:45:18.063 INFO   [31EE9D\FF765B] Auto-routing stage completed: started with 47 unrouted nets, completed in 1.21 seconds, final score: 972.79 (1 unrouted and 0 violations), using 0.92 total CPU seconds, 0.70 GB total allocated, and 32.7 MB peak heap usage.
+2026-11-24 15:45:18.074 INFO   [31EE9D\FF765B] Skipping optimization stage: the board has 1 unrouted connection(s) (optimizer only runs on completely routed boards).
+2026-11-24 15:45:18.085 INFO   [31EE9D\FF765B] Job '31EE9D\FF765B' finished with state: COMPLETED (elapsed: 1.29 seconds, finished at UTC: 2026-11-24T04:45:18.084505200Z).
+2026-11-24 15:45:18.102 INFO   Saving output file 'C:\Users\ssuka\Documents\smoke-alert-firmware\pcb\stack-rev-D\base.ses' (SES)...
+2026-11-24 15:45:18.104 INFO   Successfully saved output file 'C:\Users\ssuka\Documents\smoke-alert-firmware\pcb\stack-rev-D\base.ses' (12605 bytes).
+
+????????????????????????????????????????????????????????????????????
+?           Thank you for using Freerouting!                       ?
+?                                                                  ?
+?  If you would like to support the project, please visit          ?
+?  https://www.freerouting.app/donate.html                         ?
+?  Every contribution helps keep this project open and active!     ?
+????????????????????????????????????????????????????????????????????

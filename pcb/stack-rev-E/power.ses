@@ -1,0 +1,155 @@
+(session power
+  (base_design power)
+  (placement
+    (resolution um 10)
+    (component "MountingHole_3.2mm_M3"
+      (place H8 674700 -1082200 front 0)
+      (place H7 396600 -1082200 front 0)
+      (place H6 674700 -26600 front 0)
+      (place H5 396600 -26600 front 0)
+      (place H4 320000 -963400 front 0)
+      (place H3 30000 -963400 front 0)
+      (place H2 320000 -26600 front 0)
+      (place H1 30000 -26600 front 0)
+    )
+    (component "SolderWire-0.75sqmm_1x01_D1.25mm_OD2.3mm"
+      (place W1 26000 -790000 front 0)
+      (place W2 26000 -725000 front 0)
+      (place W3 26000 -660000 front 0)
+      (place W4 26000 -125000 front 0)
+      (place W5 26000 -80000 front 0)
+    )
+    (component "Converter_ACDC_MeanWell_IRM-02-xx_THT"
+      (place PS3 459700 -968500 front 90)
+    )
+    (component "Converter_ACDC_MeanWell_IRM-10-xx_THT"
+      (place PS2 160000 -570000 front 90)
+    )
+  )
+  (was_is
+  )
+  (routes 
+    (resolution um 10)
+    (parser
+      (host_cad "KiCad's Pcbnew")
+      (host_version "10.0.8")
+    )
+    (library_out 
+      (padstack "Via[0-1]_900:450_um"
+        (shape
+          (circle F.Cu 9000 0 0)
+        )
+        (shape
+          (circle B.Cu 9000 0 0)
+        )
+        (attach off)
+      )
+      (padstack "Via[0-1]_1200:600_um"
+        (shape
+          (circle F.Cu 12000 0 0)
+        )
+        (shape
+          (circle B.Cu 12000 0 0)
+        )
+        (attach off)
+      )
+      (padstack "Via[0-1]_1400:700_um"
+        (shape
+          (circle F.Cu 14000 0 0)
+        )
+        (shape
+          (circle B.Cu 14000 0 0)
+        )
+        (attach off)
+      )
+    )
+    (network_out 
+      (net N
+        (wire
+          (path B.Cu 8000
+            459700 -688500
+            423200 -725000
+            26000 -725000
+          )
+        )
+        (wire
+          (path F.Cu 8000
+            459700 -688500
+            459700 -968500
+          )
+        )
+        (wire
+          (path F.Cu 8000
+            160000 -570000
+            160000 -592017
+          )
+        )
+        (wire
+          (path F.Cu 8000
+            160000 -592017
+            158983 -592017
+            26000 -725000
+          )
+        )
+      )
+      (net "AC_LF"
+        (wire
+          (path B.Cu 10000
+            611700 -968500
+            611700 -707012
+            474688 -570000
+            267500 -570000
+          )
+        )
+        (wire
+          (path B.Cu 10000
+            267500 -570000
+            177500 -660000
+            26000 -660000
+          )
+        )
+      )
+      (net GND
+        (wire
+          (path B.Cu 8000
+            138320 -110490
+            107830 -80000
+            26000 -80000
+          )
+        )
+        (wire
+          (path B.Cu 6000
+            243821 -162998
+            190828 -162998
+            138320 -110490
+          )
+        )
+        (wire
+          (path B.Cu 8000
+            267500 -185000
+            265823 -185000
+            243821 -162998
+          )
+        )
+      )
+      (net "5V_IN"
+        (wire
+          (path B.Cu 8000
+            187500 -185000
+            86000 -185000
+            26000 -125000
+          )
+        )
+      )
+      (net "TEST_SRC"
+        (wire
+          (path B.Cu 8000
+            535700 -688500
+            434200 -790000
+            26000 -790000
+          )
+        )
+      )
+    )
+  )
+)

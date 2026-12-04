@@ -1,0 +1,23 @@
+2026-11-24 19:12:40.342 INFO   Freerouting v2.5.0 (build-date: 2026-10-05)
+2026-11-24 19:12:40.604 INFO   Hardware: 16 CPU cores, 610 CPU score, 7964 MB RAM
+2026-11-24 19:12:40.605 WARN   GUI is disabled and you don't have a console available, so the only feedback from Freerouting is in the log.
+2026-11-24 19:12:41.916 INFO   [4AA209\FE4A0D] Loading board file 'power.dsn'...
+2026-11-24 19:12:41.950 INFO   [4AA209\FE4A0D] Job '4AA209\FE4A0D' started at 2026-11-24T08:12:41.950186200Z.
+2026-11-24 19:12:41.980 INFO   [4AA209\FE4A0D] Pipeline thread limits: autorouter pass is single-threaded, optimizer.max_threads=15.
+2026-11-24 19:12:41.998 INFO   [4AA209\FE4A0D] Fanout stage is enabled but skipped because the board has no SMD pins.
+2026-11-24 19:12:42.004 INFO   [4AA209\FE4A0D] Auto-routing stage started on board 'd4e4a2e6507257660f66430c49577777' with baseline score 0.00 for 8 unrouted items.
+2026-11-24 19:12:42.157 INFO   [4AA209\FE4A0D] Auto-routing pass #1 on board 'd4e4a2e6507257660f66430c49577777' was completed in 0.14 seconds with score 1000.00 (0 unrouted and 0 violations).
+2026-11-24 19:12:42.163 INFO   [4AA209\FE4A0D] Auto-routing pass #2 on board '3bb319f756e2a79ab3ec88b32d80d2bc' was completed in 0.00 seconds with score 1000.00 (0 unrouted and 0 violations).
+2026-11-24 19:12:42.170 INFO   [4AA209\FE4A0D] Auto-routing stage completed: started with 8 unrouted nets, completed in 0.18 seconds, final score: 1000.00 (0 unrouted and 0 violations), using 0.00 total CPU seconds, 0.00 GB total allocated, and 0.0 MB peak heap usage.
+2026-11-24 19:12:42.173 INFO   [4AA209\FE4A0D] Skipping optimization stage: the board has no vias to eliminate and trace length (290.42 mm) is within 5% of theoretical minimum (324.06 mm).
+2026-11-24 19:12:42.179 INFO   [4AA209\FE4A0D] Job '4AA209\FE4A0D' finished with state: COMPLETED (elapsed: 0.23 seconds, finished at UTC: 2026-11-24T08:12:42.178036300Z).
+2026-11-24 19:12:42.210 INFO   Saving output file 'C:\Users\ssuka\Documents\smoke-alert-firmware\pcb\stack-rev-E\power.ses' (SES)...
+2026-11-24 19:12:42.211 INFO   Successfully saved output file 'C:\Users\ssuka\Documents\smoke-alert-firmware\pcb\stack-rev-E\power.ses' (3307 bytes).
+
+????????????????????????????????????????????????????????????????????
+?           Thank you for using Freerouting!                       ?
+?                                                                  ?
+?  If you would like to support the project, please visit          ?
+?  https://www.freerouting.app/donate.html                         ?
+?  Every contribution helps keep this project open and active!     ?
+????????????????????????????????????????????????????????????????????

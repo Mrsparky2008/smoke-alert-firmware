@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smoke Alarm Test</title>
+<style>
+  :root { --bg:#fff; --fg:#1d1d1b; --muted:#6b6a65; --line:#e3e1d9; --ok:#1d7a4e; --bad:#b3261e; --accent:#c8102e; --card:#f6f5f1; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#141413; --fg:#f0efe9; --muted:#a3a29b; --line:#33322f; --card:#1f1e1c; --ok:#5dcaa5; --bad:#f09595; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, -apple-system, Segoe UI, sans-serif }
+  main { max-width:520px; margin:0 auto; padding:20px 16px 48px }
+  h1 { font-size:22px; margin:0 0 4px } h2 { font-size:18px; margin:24px 0 8px }
+  .muted { color:var(--muted) } .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin:12px 0 }
+  button { font:inherit; font-weight:600; border:0; border-radius:10px; padding:14px 18px; width:100%; background:var(--accent); color:#fff; cursor:pointer }
+  button.secondary { background:transparent; color:var(--fg); border:1px solid var(--line) }
+  button:disabled { opacity:.45 }
+  .meter { height:10px; background:var(--line); border-radius:6px; overflow:hidden; margin:10px 0 }
+  .meter > i { display:block; height:100%; width:0; background:var(--accent); transition:width .05s }
+  .row { display:flex; justify-content:space-between; gap:12px; padding:6px 0; border-bottom:1px solid var(--line) }
+  .ok { color:var(--ok); font-weight:600 } .bad { color:var(--bad); font-weight:600 }
+  label.tick { display:flex; gap:10px; align-items:center; margin:12px 0 }
+  .hidden { display:none !important }
+</style>
+</head>
+<body>
+<main>
+  <h1>Smoke alarm test</h1>
+  <p class="muted" id="where">Mr Sparky Smoke Alert</p>
+
+  <section id="s-start" class="card">
+    <p>This records the test as proof it was done. It takes about 2 minutes.</p>
+    <p class="muted">You'll need to stand near each alarm. A broom handle is fine for pressing the TEST button.</p>
+    <button id="b-start">Start (allow the microphone)</button>
+  </section>
+
+  <section id="s-step" class="card hidden">
+    <h2 id="step-title"></h2>
+    <p id="step-text"></p>
+    <div class="meter"><i id="meter"></i></div>
+    <p id="step-status" class="muted">Listening…</p>
+    <div id="photo-box" class="hidden">
+      <p class="muted">Optional: a photo of the date label on the alarm.</p>
+      <input type="file" accept="image/*" capture="environment" id="photo">
+    </div>
+    <label id="clean-box" class="tick hidden"><input type="checkbox" id="clean"> I cleaned this alarm (vacuum or soft brush)</label>
+    <button id="b-next" disabled>Next</button>
+    <p></p>
+    <button id="b-skip" class="secondary">It didn't sound / skip</button>
+  </section>
+
+  <section id="s-report" class="hidden">
+    <h2>Test record</h2>
+    <div class="card" id="report"></div>
+    <p class="muted">Kept on record by Mr Sparky. If anything failed, call Mr Sparky.</p>
+  </section>
+</main>
+
+<script type="module">
+import { createT3Detector, bandRatioFromDb } from './t3.mjs';
+
+// Prototype parameters (the real link will carry a one-time code instead):
+//   ?alarms=Hallway,Bedroom 1,Bedroom 2  &state=NSW|QLD  &demo=1 (no mic: a generated alarm tone)
+const q = new URLSearchParams(location.search);
+const alarms = (q.get('alarms') || 'Hallway,Bedroom').split(',').map(s => s.trim()).filter(Boolean);
+const state = (q.get('state') || 'NSW').toUpperCase();
+const demo = q.get('demo') === '1';
+document.getElementById('where').textContent = `Mr Sparky Smoke Alert · ${state}`;
+
+const steps = [{ kind: 'remote', name: 'All alarms (remote)' }, ...alarms.map(name => ({ kind: 'press', name }))];
+const results = [];
+let ctx, analyser, recorder, chunks = [], stepIdx = -1, det, startedAt, timer, raf, osc;
+
+const $ = id => document.getElementById(id);
+
+async function audioInput() {
+  ctx = new AudioContext();
+  analyser = ctx.createAnalyser(); analyser.fftSize = 2048; analyser.smoothingTimeConstant = 0;
+  if (demo) {
+    // A synthetic 3.1 kHz T3 alarm, so the page can be checked without a mic or an alarm.
+    osc = ctx.createOscillator(); osc.frequency.value = 3100;
+    const g = ctx.createGain(); g.gain.value = 0; osc.connect(g); g.connect(analyser); osc.start();
+    const t0 = ctx.currentTime + 0.5;
+    for (let c = 0; c < 20; c++) for (let b = 0; b < 3; b++) {
+      const at = t0 + c * 4 + b * 1;
+      g.gain.setValueAtTime(0.6, at); g.gain.setValueAtTime(0, at + 0.5);
+    }
+    return null;
+  }
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  ctx.createMediaStreamSource(stream).connect(analyser);
+  return stream;
+}
+
+function listen() {
+  const bins = new Float32Array(analyser.frequencyBinCount);
+  const binHz = ctx.sampleRate / analyser.fftSize;
+  // A plain 50 ms timer, not requestAnimationFrame: rAF stops when the screen dims or the
+  // tab is in the background, and the recording must keep being checked regardless.
+  const tick = () => {
+    {
+      analyser.getFloatFrequencyData(bins);
+      const r = bandRatioFromDb(bins, binHz);
+      det.push(r);
+      $('meter').style.width = Math.min(100, r * 120) + '%';
+      const res = det.result();
+      if (res.detected && $('b-next').disabled) {
+        $('step-status').innerHTML = `<span class="ok">Alarm heard</span> (${(res.firstAtMs / 1000).toFixed(1)} s after start)`;
+        $('b-next').disabled = false;
+      }
+    }
+  };
+  raf = setInterval(tick, 50);
+}
+
+function showStep() {
+  const s = steps[stepIdx];
+  $('step-title').textContent = `${stepIdx + 1} of ${steps.length}: ${s.name}`;
+  $('step-text').textContent = s.kind === 'remote'
+    ? 'The unit is sounding all the alarms now. Stay where you are until it says "Alarm heard".'
+    : `Stand under the ${s.name} alarm and press its TEST button (hold it for about 3 seconds).`;
+  $('step-status').textContent = 'Listening…';
+  $('b-next').disabled = true;
+  $('photo-box').classList.toggle('hidden', s.kind === 'remote');
+  $('clean-box').classList.toggle('hidden', !(state === 'QLD' && s.kind === 'press'));
+  $('photo').value = ''; $('clean').checked = false;
+  det = createT3Detector({ frameMs: 50 });
+  startedAt = new Date();
+  if (recorder) { chunks = []; recorder.start(); }
+  // TODO back end: for the remote step, POST /test/<code>/trigger so AWS sends ALARMTEST to the unit,
+  // and fetch the unit's own confirmation (opto) for each step to put beside the recording.
+}
+
+function finishStep(passed) {
+  const s = steps[stepIdx];
+  const res = det.result();
+  const rec = { name: s.name, kind: s.kind, at: startedAt.toISOString(), heard: passed && res.detected,
+                secondsToSound: res.firstAtMs != null ? +(res.firstAtMs / 1000).toFixed(1) : null,
+                photo: $('photo').files[0]?.name || null, cleaned: state === 'QLD' && s.kind === 'press' ? $('clean').checked : null };
+  if (recorder && recorder.state === 'recording') { recorder.onstop = () => { rec.audio = URL.createObjectURL(new Blob(chunks, { type: recorder.mimeType })); }; recorder.stop(); }
+  results.push(rec);
+  stepIdx++;
+  if (stepIdx < steps.length) showStep(); else setTimeout(showReport, 300);
+}
+
+function showReport() {
+  clearInterval(raf); if (osc) osc.stop();
+  $('s-step').classList.add('hidden'); $('s-report').classList.remove('hidden');
+  const all = results.every(r => r.heard);
+  $('report').innerHTML = `<p><b>${new Date().toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' })}</b> · ${state} · ${all ? '<span class="ok">All passed</span>' : '<span class="bad">Something failed: call Mr Sparky</span>'}</p>` +
+    results.map(r => `<div class="row"><span>${r.name}</span><span class="${r.heard ? 'ok' : 'bad'}">${r.heard ? 'PASS' + (r.secondsToSound != null ? ` · ${r.secondsToSound}s` : '') : 'NOT HEARD'}${r.cleaned === true ? ' · cleaned' : r.cleaned === false ? ' · not cleaned' : ''}${r.photo ? ' · photo' : ''}</span></div>` +
+      (r.audio ? `<audio controls src="${r.audio}" style="width:100%"></audio>` : '')).join('');
+  // TODO back end: upload results + audio + photos, keep on record, text the report link back.
+}
+
+$('b-start').onclick = async () => {
+  try {
+    const stream = await audioInput();
+    if (stream && window.MediaRecorder) recorder = new MediaRecorder(stream);
+  } catch (e) {
+    $('b-start').textContent = 'The microphone is needed for the recording. Allow it and try again.';
+    return;
+  }
+  $('s-start').classList.add('hidden'); $('s-step').classList.remove('hidden');
+  stepIdx = 0; showStep(); listen();
+};
+$('b-next').onclick = () => finishStep(true);
+$('b-skip').onclick = () => finishStep(false);
+</script>
+</body>
+</html>

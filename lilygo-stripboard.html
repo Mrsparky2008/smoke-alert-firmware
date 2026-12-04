@@ -1,0 +1,154 @@
+<title>LILYGO Carrier Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#f5f6f3; --fg:#1d211c; --muted:#5d665b; --line:#d6dbd2;
+  --board:#e9e2cf; --copper:#d9a066; --hole:#3b3326; --cut:#d92d20;
+  --part:#2b2f2a; --accent:#b8621b; --ghost:#6b7a8f;
+  --w1:#c62828; --w2:#1f5fbf; --w3:#2e7d32; --w4:#7b1fa2; --w5:#e67e00;
+  --display:"Archivo",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#151815; --fg:#e7ebe4; --muted:#a3ad9f; --line:#323831;
+  --board:#2a2b25; --copper:#b9864f; --hole:#0e0d0a; --part:#d9ddd6; --accent:#e08a3c; --ghost:#9fb0c8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151815; --fg:#e7ebe4; --muted:#a3ad9f; --line:#323831;
+  --board:#2a2b25; --copper:#b9864f; --hole:#0e0d0a; --part:#d9ddd6; --accent:#e08a3c; --ghost:#9fb0c8; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--display);font-size:15px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1{font-size:24px;font-weight:800;margin:0;text-wrap:balance}
+h2{font-size:17px;font-weight:800;margin:6px 0 0}
+p{margin:0;color:var(--muted);max-width:65ch}
+.fig{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.fig svg{display:block;min-width:700px;width:100%;height:auto}
+svg text{font-family:var(--mono);fill:var(--fg)}
+ol{margin:0;padding-left:1.6em;display:flex;flex-direction:column;gap:6px}
+li{max-width:70ch}
+.m{font-family:var(--mono);font-size:13.5px;font-weight:700;color:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tbl{overflow-x:auto}
+.warn{border-left:3px solid var(--cut);padding:8px 12px;color:var(--fg)}
+.sw{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+</style>
+
+<div class="wrap">
+<h1>LILYGO carrier board</h1>
+<p>Seen from the top (the parts side). Copper strips run left to right underneath, one per letter A–T. Holes are numbered 1–30 from the left. Board: <b>30 holes × 20 strips = 76.2 × 50.8 mm</b>.</p>
+
+<div class="fig"><svg id="b" viewBox="0 0 760 560" role="img" aria-label="LILYGO carrier stripboard layout"></svg></div>
+
+<div class="warn">Before soldering any wire, check the drawing against the pin names printed on <b>your</b> LILYGO. The <span class="m">3V3 · GND · 32</span> end goes at the top (strip D), on the left. If your board's labels run the other way, stop and tell me.</div>
+
+<h2>Cut the board first</h2>
+<ol>
+<li><b>Size:</b> cut a piece of stripboard <span class="m">30 holes × 20 strips</span> (76.2 × 50.8 mm), strips running left to right.</li>
+<li><b>Battery slot:</b> cut out <b>holes 6–14</b> from <b>strip C</b> down to the bottom edge. The slot is <b>22.9 mm wide</b> and 45.7 mm long, open at the bottom, so the board ends up U-shaped. Strips A and B stay whole across the top.<br>Measure your 18650 holder first: it has to drop through this slot. If it's wider than 22 mm, tell me.</li>
+<li><b>Mounting holes:</b> drill 3.2 mm at <span class="m">B3, B28, T3, T28</span>. They are 63.5 mm × 45.7 mm apart, centre to centre.</li>
+<li><b>Track cuts at hole 19</b> on strips <span class="m">L, M, O, P</span>. Use a drill bit in the hole. Not on N.</li>
+<li><b>Score the copper between holes 26 and 27</b> on strips <span class="m">L, M, N, O, P</span> with a sharp knife. This splits the two rows of the IDC header.</li>
+</ol>
+
+<h2>Parts, one at a time</h2>
+<ol>
+<li><b>Left HM3230</b> (cut to 16 pins): holes <span class="m">D4 → S4</span>.</li>
+<li><b>Right HM3230</b> (cut to 16 pins): holes <span class="m">D16 → S16</span>. The two strips are <b>12 holes = 30.48 mm</b> apart.</li>
+<li><b>PP1134 IDC header</b>: odd pins in hole 26, even pins in hole 27, strips L to P. <b>Pin 1 (marked ▲) at L26.</b> The key notch faces right, towards the board edge.</li>
+<li><span class="sw" style="background:var(--w3)"></span><b>IO32:</b> link <span class="m">F1 → A1</span>, then <span class="m">A24 → M24</span>. Strip A carries it across the top, past the LILYGO's end.</li>
+<li><span class="sw" style="background:var(--w1)"></span><b>3V3:</b> <span class="m">F21 → L21</span></li>
+<li><span class="sw" style="background:var(--w5)"></span><b>IO21:</b> <span class="m">I22 → O22</span></li>
+<li><b>IO39:</b> no wire. Strip N already joins the LILYGO's pin 39 to header pin 5, because N has no cut.</li>
+<li><span class="sw" style="background:var(--w2)"></span><b>GND:</b> <span class="m">G30 → L30</span>, then a short link <span class="m">L29 → M29</span></li>
+<li><span class="sw" style="background:var(--w4)"></span><b>VBUS:</b> <span class="m">S29 → N29</span></li>
+<li><span class="sw" style="background:var(--w2)"></span><b>GND:</b> <span class="m">R30 → O30</span></li>
+</ol>
+<p>Every wire runs straight up and down in one column, so none of them cross. The copper strips carry everything sideways. Use insulated solid-core wire; it only touches copper at its two ends.</p>
+
+<h2>IDC header pins (same on the opto board)</h2>
+<div class="tbl"><table>
+<tr><th>Pin</th><th>Signal</th><th>Pin</th><th>Signal</th></tr>
+<tr><td>1 ▲</td><td>3V3</td><td>2</td><td>GND</td></tr>
+<tr><td>3</td><td>IO32 (alarm)</td><td>4</td><td>GND</td></tr>
+<tr><td>5</td><td>IO39 (power sense)</td><td>6</td><td>VBUS (5V)</td></tr>
+<tr><td>7</td><td>IO21 (remote test)</td><td>8</td><td>GND</td></tr>
+<tr><td>9</td><td>spare</td><td>10</td><td>spare</td></tr>
+</table></div>
+
+<h2>Strips D–S: which LILYGO pin sits on each</h2>
+<div class="tbl"><table id="pins"><tr><th>Strip</th><th>Left row (hole 4)</th><th>Right row (hole 16)</th></tr></table></div>
+
+<h2>In the box</h2>
+<ol>
+<li>The LILYGO sits about 11 mm above the stripboard (socket plus pin plastic). <b>Measure it once it's plugged in.</b></li>
+<li>The battery holder drops through the slot and hangs below the stripboard. Pick nylon standoffs under the stripboard tall enough that the holder clears the box floor by 2 mm or more. About 15 mm is a starting guess; measure.</li>
+<li>The LILYGO hangs about 60 mm past the bottom of the stripboard. Hold its two far mounting holes (27.71 mm apart) on nylon standoffs to the floor. Their height is the stripboard standoff + 1.6 mm board + the 11 mm measured above.</li>
+<li>The ribbon leaves to the right, towards the opto board. USB-C and the antenna come out the LILYGO's far end.</li>
+</ol>
+</div>
+
+<script>
+const L='ABCDEFGHIJKLMNOPQRST';
+const left=['3V3','GND','32','33','34','35','25','26','27','04','02','15','14','13','12','VBAT'];
+const right=['TXD','RXD','3V3','GND','22','21','23','19','18','05','39','36','0','RST','GND','VBUS'];
+const used=new Set(['L3V3','LGND','L32','R3V3','RGND','R21','R39','RVBUS']);
+const t=document.getElementById('pins');
+for(let i=0;i<16;i++){const r=t.insertRow();r.insertCell().textContent=L[i+3];r.insertCell().textContent=left[i];r.insertCell().textContent=right[i];}
+
+const S=20,X0=80,Y0=60;
+const hx=h=>X0+(h-1)*S, sy=s=>Y0+(typeof s==='string'?L.indexOf(s):s)*S;
+const svg=document.getElementById('b');let o='';
+const css=v=>`var(--${v})`;
+// board
+o+=`<rect x="${hx(1)-10}" y="${sy(0)-10}" width="${30*S}" height="${20*S}" rx="3" fill="${css('board')}"/>`;
+// strips
+for(let s=0;s<20;s++)o+=`<rect x="${hx(1)-8}" y="${sy(s)-7}" width="${30*S-4}" height="14" fill="${css('copper')}" opacity=".5"/>`;
+// slot holes 6-14 from strip C (top edge between B and C) to bottom
+const slotX=hx(5.5),slotW=hx(14.5)-hx(5.5),slotY=sy(1.5);
+o+=`<rect x="${slotX}" y="${slotY}" width="${slotW}" height="${sy(19)+10-slotY+1}" fill="${css('bg')}"/>`;
+// holes
+for(let s=0;s<20;s++)for(let h=1;h<=30;h++){if(s>=2&&h>=6&&h<=14)continue;o+=`<circle cx="${hx(h)}" cy="${sy(s)}" r="2.6" fill="${css('hole')}"/>`;}
+// labels
+for(let s=0;s<20;s++)o+=`<text x="${hx(1)-26}" y="${sy(s)+4}" font-size="11" text-anchor="middle" font-weight="700">${L[s]}</text>`;
+for(const h of [1,4,6,10,14,16,19,21,22,24,26,27,29,30])o+=`<text x="${hx(h)}" y="${sy(0)-18}" font-size="10" text-anchor="middle">${h}</text>`;
+// battery holder ghost
+o+=`<rect x="${hx(5.85)}" y="${sy(2.4)}" width="${hx(14.15)-hx(5.85)}" height="${sy(19)+40-sy(2.4)}" fill="none" stroke="${css('ghost')}" stroke-dasharray="4 4" stroke-width="1.5"/>`;
+o+=`<text x="${hx(10)}" y="${sy(10)}" font-size="11" text-anchor="middle" fill="${css('ghost')}" style="fill:var(--ghost)">18650 holder</text><text x="${hx(10)}" y="${sy(10)+14}" font-size="11" text-anchor="middle" style="fill:var(--ghost)">drops through</text><text x="${hx(10)}" y="${sy(10)+28}" font-size="11" text-anchor="middle" style="fill:var(--ghost)">the slot</text>`;
+// LILYGO outline
+const ly=sy(3)-4.62/2.54*S;
+o+=`<path d="M${hx(3.53)} ${sy(19)+46} V${ly} H${hx(16.47)} V${sy(19)+46}" fill="none" stroke="${css('accent')}" stroke-width="2" stroke-dasharray="8 5"/>`;
+o+=`<text x="${hx(10)}" y="${ly+14}" font-size="11" text-anchor="middle" style="fill:var(--accent)">LILYGO (antenna end)</text>`;
+o+=`<text x="${hx(10)}" y="${sy(19)+60}" font-size="11" text-anchor="middle" style="fill:var(--accent)">↓ LILYGO carries on ~60 mm past the board</text>`;
+// female headers
+for(const h of [4,16]){o+=`<rect x="${hx(h)-6}" y="${sy(3)-8}" width="12" height="${15*S+16}" rx="2" fill="${css('part')}"/>`;for(let s=3;s<19;s++)o+=`<rect x="${hx(h)-2}" y="${sy(s)-2}" width="4" height="4" fill="${css('copper')}"/>`;}
+// pin names used
+const lab=(h,s,txt,anchor)=>o+=`<text x="${h}" y="${sy(s)+4}" font-size="10" font-weight="700" text-anchor="${anchor}">${txt}</text>`;
+lab(hx(4)+9,3,'3V3','start');lab(hx(4)+9,4,'GND','start');lab(hx(4)+9,5,'32','start');
+lab(hx(16)-9,5,'3V3','end');lab(hx(16)-9,6,'GND','end');lab(hx(16)-9,8,'21','end');lab(hx(16)-9,13,'39','end');lab(hx(16)-9,17,'GND','end');lab(hx(16)-9,18,'VBUS','end');
+// cuts at 22 on L M O P
+for(const s of 'LMOP'){const x=hx(19),y=sy(s);o+=`<g stroke="${css('cut')}" stroke-width="2.5"><line x1="${x-6}" y1="${y-6}" x2="${x+6}" y2="${y+6}"/><line x1="${x+6}" y1="${y-6}" x2="${x-6}" y2="${y+6}"/></g>`;}
+// score between 26/27
+o+=`<line x1="${hx(26.5)}" y1="${sy('L')-9}" x2="${hx(26.5)}" y2="${sy('P')+9}" stroke="${css('cut')}" stroke-width="2"/>`;
+// IDC header
+o+=`<rect x="${hx(24.7)}" y="${sy('L')-24}" width="${hx(28.3)-hx(24.7)}" height="${4*S+48}" rx="3" fill="none" stroke="${css('part')}" stroke-width="2"/>`;
+o+=`<rect x="${hx(28.3)-2}" y="${sy('N')-10}" width="6" height="20" fill="${css('part')}"/>`;
+for(const s of 'LMNOP')for(const h of [26,27])o+=`<rect x="${hx(h)-4}" y="${sy(s)-4}" width="8" height="8" fill="${css('part')}"/>`;
+o+=`<text x="${hx(26)-12}" y="${sy('L')+4}" font-size="11" text-anchor="end" style="fill:var(--cut)">▲1</text>`;
+o+=`<text x="${hx(26.5)}" y="${sy('L')-30}" font-size="11" text-anchor="middle" font-weight="700">IDC PP1134</text>`;
+o+=`<text x="${hx(30)+18}" y="${sy('N')+4}" font-size="11">ribbon →</text>`;
+// wires
+const W=(a,b,c)=>{const[s1,h1]=a,[s2,h2]=b;o+=`<line x1="${hx(h1)}" y1="${sy(s1)}" x2="${hx(h2)}" y2="${sy(s2)}" stroke="${css(c)}" stroke-width="3.5" stroke-linecap="round" opacity=".9"/><circle cx="${hx(h1)}" cy="${sy(s1)}" r="4" fill="${css(c)}"/><circle cx="${hx(h2)}" cy="${sy(s2)}" r="4" fill="${css(c)}"/>`;};
+W(['F',21],['L',21],'w1');
+W(['G',30],['L',30],'w2');W(['L',29],['M',29],'w2');W(['R',30],['O',30],'w2');
+W(['F',1],['A',1],'w3');W(['A',24],['M',24],'w3');
+W(['S',29],['N',29],'w4');
+W(['I',22],['O',22],'w5');
+// mounting holes
+for(const [s,h] of [['B',3],['B',28],['T',3],['T',28]])o+=`<circle cx="${hx(h)}" cy="${sy(s)}" r="7" fill="${css('bg')}" stroke="${css('part')}" stroke-width="2"/>`;
+// dimensions
+o+=`<g stroke="${css('muted')}" stroke-width="1"><line x1="${hx(1)-10}" y1="${sy(19)+82}" x2="${hx(30)+10}" y2="${sy(19)+82}"/><line x1="${hx(30)+44}" y1="${sy(0)-10}" x2="${hx(30)+44}" y2="${sy(19)+10}"/></g>`;
+o+=`<text x="${hx(15.5)}" y="${sy(19)+96}" font-size="11" text-anchor="middle" style="fill:var(--muted)">76.2 mm (30 holes)</text>`;
+o+=`<text x="${hx(30)+52}" y="${sy(10)}" font-size="11" style="fill:var(--muted)" transform="rotate(90 ${hx(30)+52} ${sy(10)})" text-anchor="middle">50.8 mm (20 strips)</text>`;
+svg.innerHTML=o;
+</script>

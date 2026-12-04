@@ -1,0 +1,221 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-11-24T15:16:24",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.8",
+    "schematic_parity": [],
+    "source": "opto-interface.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 41.25,
+                        "y": 26.0
+                    },
+                    "uuid": "8570041d-3bc3-4caf-9220-b2feede7ea45"
+                },
+                {
+                    "description": "Reference field of U2",
+                    "pos": {
+                        "x": 42.0,
+                        "y": 26.33
+                    },
+                    "uuid": "8526cd80-5131-4d9c-b877-2d7bba46f3e8"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 41.25,
+                        "y": 26.0
+                    },
+                    "uuid": "8570041d-3bc3-4caf-9220-b2feede7ea45"
+                },
+                {
+                    "description": "Segment of U2 on F.Silkscreen",
+                    "pos": {
+                        "x": 44.65,
+                        "y": 20.13
+                    },
+                    "uuid": "e7eef4c4-b017-4aa2-b7a4-5bbbfd808be3"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 41.25,
+                        "y": 26.0
+                    },
+                    "uuid": "8570041d-3bc3-4caf-9220-b2feede7ea45"
+                },
+                {
+                    "description": "Arc of U2 on F.Silkscreen",
+                    "pos": {
+                        "x": 42.0,
+                        "y": 25.33
+                    },
+                    "uuid": "f972c792-50a6-43cf-8346-6d552f19eff0"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 41.25,
+                        "y": 26.0
+                    },
+                    "uuid": "8570041d-3bc3-4caf-9220-b2feede7ea45"
+                },
+                {
+                    "description": "Reference field of U1",
+                    "pos": {
+                        "x": 42.0,
+                        "y": 9.67
+                    },
+                    "uuid": "17790e27-d767-4e35-9d8f-dbee0c3ec9fe"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 41.25,
+                        "y": 26.0
+                    },
+                    "uuid": "8570041d-3bc3-4caf-9220-b2feede7ea45"
+                },
+                {
+                    "description": "Segment of U1 on F.Silkscreen",
+                    "pos": {
+                        "x": 39.35,
+                        "y": 18.41
+                    },
+                    "uuid": "b06c01d6-465e-40e4-a25e-81764adbd880"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "items": [
+                {
+                    "description": "Segment on Edge.Cuts",
+                    "pos": {
+                        "x": 41.25,
+                        "y": 26.0
+                    },
+                    "uuid": "8570041d-3bc3-4caf-9220-b2feede7ea45"
+                },
+                {
+                    "description": "Arc of U1 on F.Silkscreen",
+                    "pos": {
+                        "x": 42.0,
+                        "y": 10.67
+                    },
+                    "uuid": "f1cff4e7-b89f-4035-96cb-48186a3690db"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_edge_clearance"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of D3",
+                    "pos": {
+                        "x": 18.08,
+                        "y": 35.03
+                    },
+                    "uuid": "bc496ce5-a834-45db-b7b6-5095e9e94f47"
+                },
+                {
+                    "description": "Rectangle of R5 on F.Silkscreen",
+                    "pos": {
+                        "x": 13.81,
+                        "y": 31.63
+                    },
+                    "uuid": "f6ffdec8-784d-491a-9315-28f200ee9205"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Reference field of R9",
+                    "pos": {
+                        "x": 30.08,
+                        "y": 31.13
+                    },
+                    "uuid": "4ecd1886-ec95-48e4-9198-81f56e79af2d"
+                },
+                {
+                    "description": "Rectangle of D1 on F.Silkscreen",
+                    "pos": {
+                        "x": 27.36,
+                        "y": 27.53
+                    },
+                    "uuid": "d486492b-bb9b-4f8a-b705-8dc97bfa4941"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        }
+    ]
+}

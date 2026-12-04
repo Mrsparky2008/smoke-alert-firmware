@@ -1,0 +1,191 @@
+<title>Smoke Alert Schematic</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#f6f6f2; --fg:#1c1f1b; --muted:#5e665c; --line:#d5d9cf; --paper:#fffffb;
+  --mains:#c62828; --lv:#1f5fbf; --sig:#2e7d32; --part:#1c1f1b; --accent:#b8621b;
+  --display:"Archivo",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141714; --fg:#e6eae3; --muted:#a2ab9e; --line:#30362f; --paper:#1b1f1b;
+  --mains:#ef6b5e; --lv:#6aa0ee; --sig:#6cc072; --part:#e6eae3; --accent:#e08a3c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141714; --fg:#e6eae3; --muted:#a2ab9e; --line:#30362f; --paper:#1b1f1b;
+  --mains:#ef6b5e; --lv:#6aa0ee; --sig:#6cc072; --part:#e6eae3; --accent:#e08a3c; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--display);font-size:15px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+h1{font-size:24px;font-weight:800;margin:0;text-wrap:balance}
+h2{font-size:18px;font-weight:800;margin:8px 0 0}
+p{margin:0;color:var(--muted);max-width:72ch}
+.fig{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.fig svg{display:block;min-width:900px;width:100%;height:auto}
+svg text{font-family:var(--mono);fill:var(--fg)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.m{font-family:var(--mono);font-weight:700;color:var(--accent)}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
+.sw{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+</style>
+
+<div class="wrap">
+<h1>Smoke Alert schematic</h1>
+<p>The whole trial unit on one sheet. A 4-core fly lead into Box 1. Box 1 to Box 2 is one Cat6 lead cut in half: each half is soldered to its board, and an RJ45 coupler joins them. Wires run only across or down. Where two lines cross with no dot, they are not joined.</p>
+<div class="key">
+<span><span class="sw" style="background:var(--mains)"></span>240 V side (A, N, I)</span>
+<span><span class="sw" style="background:var(--lv)"></span>5 V / 3.3 V / GND</span>
+<span><span class="sw" style="background:var(--sig)"></span>Signals to the 4G board</span>
+</div>
+
+<div class="fig"><svg id="sch" viewBox="0 0 1180 760" role="img" aria-label="Schematic of the smoke alert trial unit"></svg></div>
+
+<h2>How it works</h2>
+<ol>
+<li><b>Power:</b> A goes through the 1 A slow-blow fuse into the Mean Well RS-15-5 (Jaycar MP3295). It is a Class I supply, so its earth terminal must go to E. Its 5 V goes through the 1N5819 onto VBUS (Cat6 pins 1 and 2). The diode stops the 4G board's battery feeding back into the supply.</li>
+<li><b>Alarm input:</b> when the alarm drives I, Q1 and Q2 hold the current at about 3 mA (0.65 V ÷ 220 Ω), whatever voltage the alarm uses. That lights the 4N25's LED. The 1N4004 protects the LED if I ever goes negative.</li>
+<li><b>Alarm output:</b> the 4N25's transistor pulls IO32 to GND. The 10k pull-up holds it at 3.3 V otherwise. So IO32 is HIGH when quiet and LOW when alarming.</li>
+<li><b>Power sense:</b> two 10k resistors halve VBUS. IO39 reads about 2.5 V with mains on and 0 V when the supply stops (the board then runs on its 18650 and reports a power loss).</li>
+<li><b>Barrier:</b> only the 4N25 and the 5 V supply cross it. Keep at least 6 mm of air or scraped board between the red side and the blue side.</li>
+</ol>
+
+<h2>Cat6 wires</h2>
+<div class="tbl"><table>
+<tr><th>Pin</th><th>Colour (T568B)</th><th>Signal</th><th>Box 1 stripboard</th><th>4G board carrier</th></tr>
+<tr><td>1</td><td>white-orange</td><td>VBUS 5 V</td><td class="m">A16</td><td class="m">Q17</td></tr>
+<tr><td>2</td><td>orange</td><td>VBUS 5 V</td><td class="m">A17</td><td class="m">Q18</td></tr>
+<tr><td>3</td><td>white-green</td><td>GND</td><td class="m">I16</td><td class="m">E18</td></tr>
+<tr><td>4</td><td>blue</td><td>IO32 alarm</td><td class="m">H17</td><td class="m">D2</td></tr>
+<tr><td>5</td><td>white-blue</td><td>3V3 (from the 4G board)</td><td class="m">D17</td><td class="m">D18</td></tr>
+<tr><td>6</td><td>green</td><td>GND</td><td class="m">I17</td><td class="m">P18</td></tr>
+<tr><td>7</td><td>white-brown</td><td>IO39 power sense</td><td class="m">E17</td><td class="m">L18</td></tr>
+<tr><td>8</td><td>brown</td><td>IO21 remote test</td><td>not used yet: cut short</td><td class="m">G18</td></tr>
+</table></div>
+<p>Stripboard positions are from the Smoke Alert Trial Board layout. Check the colours against your lead before you cut it: hold the plug clip-down, contacts facing you, and pin 1 is on the left.</p>
+</div>
+
+<script>
+const V=n=>`var(--${n})`;
+let o='';
+const W=(pts,c,w=2.2)=>{o+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${V(c)}" stroke-width="${w}" stroke-linejoin="miter"/>`;};
+const dot=(x,y,c)=>{o+=`<circle cx="${x}" cy="${y}" r="4" fill="${V(c)}"/>`;};
+const T=(x,y,t,opt={})=>{o+=`<text x="${x}" y="${y}" font-size="${opt.s||12}" text-anchor="${opt.a||'start'}" font-weight="${opt.b?700:400}"${opt.c?` style="fill:${V(opt.c)}"`:''}>${t}</text>`;};
+// vertical resistor between y1 and y2 at x
+const RV=(x,y1,y2,c,name,val)=>{const m=(y1+y2)/2;W([[x,y1],[x,m-20]],c);W([[x,m+20],[x,y2]],c);o+=`<rect x="${x-7}" y="${m-20}" width="14" height="40" fill="${V('paper')}" stroke="${V('part')}" stroke-width="2"/>`;T(x+13,m-3,name,{b:1});T(x+13,m+12,val,{s:11});};
+// horizontal fuse
+const FH=(x1,x2,y,c,name,val)=>{const m=(x1+x2)/2;W([[x1,y],[x2,y]],c);o+=`<rect x="${m-22}" y="${y-8}" width="44" height="16" rx="3" fill="${V('paper')}" stroke="${V('part')}" stroke-width="2"/>`;W([[m-22,y],[m+22,y]],'part',1.5);T(m,y-14,name,{a:'middle',b:1});T(m,y+26,val,{a:'middle',s:11});};
+// diode: vertical, cathode at top when up=true
+const DV=(x,y1,y2,c,up,name,val)=>{const m=(y1+y2)/2;W([[x,y1],[x,y2]],c);const d=up?-1:1;o+=`<polygon points="${x-10},${m-d*9} ${x+10},${m-d*9} ${x},${m+d*9}" fill="${V('part')}"/><line x1="${x-10}" y1="${m+d*9}" x2="${x+10}" y2="${m+d*9}" stroke="${V('part')}" stroke-width="2.5"/>`;T(x+15,m-2,name,{b:1});T(x+15,m+13,val,{s:11});};
+// diode horizontal, anode left
+const DH=(x1,x2,y,c,name,val)=>{const m=(x1+x2)/2;W([[x1,y],[x2,y]],c);o+=`<polygon points="${m-9},${y-10} ${m-9},${y+10} ${m+9},${y}" fill="${V('part')}"/><line x1="${m+9}" y1="${y-10}" x2="${m+9}" y2="${y+10}" stroke="${V('part')}" stroke-width="2.5"/>`;T(m,y-16,name,{a:'middle',b:1});T(m,y+28,val,{a:'middle',s:11});};
+// NPN: centre cx,cy. base lead to cx-25 (or cx+25 if mirror). collector to cy-25, emitter to cy+25.
+const NPN=(cx,cy,mir,c,name,val)=>{const s=mir?-1:1,bx=cx-8*s;o+=`<circle cx="${cx-3*s}" cy="${cy}" r="19" fill="none" stroke="${V('part')}" stroke-width="1.5"/>`;
+  W([[cx-25*s,cy],[bx,cy]],c);o+=`<line x1="${bx}" y1="${cy-12}" x2="${bx}" y2="${cy+12}" stroke="${V('part')}" stroke-width="3"/>`;
+  o+=`<line x1="${bx}" y1="${cy-6}" x2="${cx}" y2="${cy-14}" stroke="${V('part')}" stroke-width="2"/><line x1="${bx}" y1="${cy+6}" x2="${cx}" y2="${cy+14}" stroke="${V('part')}" stroke-width="2"/>`;
+  o+=`<polygon points="${cx},${cy+14} ${cx-7*s},${cy+13} ${cx-3*s},${cy+7}" fill="${V('part')}"/>`;
+  W([[cx,cy-14],[cx,cy-25]],c);W([[cx,cy+14],[cx,cy+25]],c);
+  T(mir?cx-30:cx+22,cy-4,name,{b:1,a:mir?'end':'start'});T(mir?cx-30:cx+22,cy+11,val,{s:11,a:mir?'end':'start'});};
+const box=(x,y,w,h,c,dash)=>{o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="none" stroke="${V(c)}" stroke-width="1.6"${dash?' stroke-dasharray="6 5"':''}/>`;};
+const term=(x,y,lab)=>{o+=`<rect x="${x-11}" y="${y-11}" width="22" height="22" rx="3" fill="${V('paper')}" stroke="${V('mains')}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="none" stroke="${V('mains')}" stroke-width="2"/>`;T(x,y-17,lab,{a:'middle',b:1,c:'mains'});};
+
+// ---- frames ----
+box(88,40,832,690,'muted',true);T(118,62,'BOX 1  power / opto  (at the alarm)',{b:1,s:13});
+box(965,40,205,690,'muted',true);T(977,62,'BOX 2  4G board',{b:1,s:13});
+// barrier
+o+=`<line x1="480" y1="75" x2="480" y2="720" stroke="${V('mains')}" stroke-width="1.5" stroke-dasharray="3 5"/>`;
+T(486,90,'≥ 6 mm barrier',{s:11,c:'mains'});T(470,90,'240 V side',{s:11,c:'mains',a:'end'});T(486,106,'low-voltage side',{s:11,c:'lv'});
+
+// ---- fly lead + terminals ----
+T(12,62,'FLY',{b:1,s:11,c:'mains'});T(12,76,'LEAD',{b:1,s:11,c:'mains'});
+const Iy=150,Ny=430,Ay=640,Ey=700;
+for(const [y,l] of [[Iy,'I'],[Ny,'N'],[Ay,'A'],[Ey,'E']]){W([[10,y],[89,y]],'mains',3);T(14,y-8,l,{b:1,c:'mains',s:13});term(100,y,'');}
+T(14,Iy+18,'interconnect',{s:9,c:'muted'});T(14,Ny+18,'neutral',{s:9,c:'muted'});T(14,Ay+18,'active',{s:9,c:'muted'});T(14,Ey+18,'earth',{s:9,c:'muted'});
+W([[111,Ey],[420,Ey],[420,660]],'mains');T(428,Ey-6,'⏚ earth terminal',{s:10,c:'mains'});
+T(100,Iy-22,'terminal',{a:'middle',s:10,c:'muted'});
+
+// ---- current limiter ----
+W([[111,Iy],[220,Iy]],'mains');
+dot(150,Iy,'mains');
+RV(150,Iy,240,'mains','R1','10k');
+// node B y=240
+W([[150,240],[195,240]],'mains');dot(150,240,'mains');
+NPN(220,240,false,'mains','Q1','BC548');
+W([[220,215],[220,Iy]],'mains');
+// Q1 emitter -> E1 at y=290
+W([[220,265],[220,290]],'mains');dot(220,290,'mains');
+NPN(150,290,true,'mains','Q2','BC548');
+W([[150,265],[150,240]],'mains');
+W([[175,290],[220,290]],'mains');
+// R2 from E1 to node D (y=360)
+RV(220,290,360,'mains','R2','220Ω');
+W([[150,315],[150,360],[340,360]],'mains');dot(220,360,'mains');
+// D1 reverse protection to N
+dot(280,360,'mains');DV(280,360,Ny,'mains',true,'','');T(265,393,'D1',{b:1,a:'end'});T(265,408,'1N4004',{s:11,a:'end'});
+// N rail
+W([[111,Ny],[320,Ny]],'mains');dot(280,Ny,'mains');
+
+// ---- 4N25 ----
+o+=`<rect x="340" y="330" width="280" height="80" rx="6" fill="none" stroke="${V('part')}" stroke-width="2"/>`;
+T(480,425,'4N25 opto (5 kV isolation)',{a:'middle',b:1,s:11});
+// LED inside, pins 1 (anode) y=360, 2 (cathode) y=395 at left edge
+W([[340,360],[380,360],[380,395],[340,395]],'part',1.6);
+o+=`<polygon points="370,368 390,368 380,384" fill="${V('part')}"/><line x1="370" y1="385" x2="390" y2="385" stroke="${V('part')}" stroke-width="2.5"/>`;
+o+=`<line x1="400" y1="372" x2="420" y2="372" stroke="${V('part')}" stroke-width="1.5"/><line x1="400" y1="382" x2="420" y2="382" stroke="${V('part')}" stroke-width="1.5"/><polygon points="420,368 428,372 420,376" fill="${V('part')}"/><polygon points="420,378 428,382 420,386" fill="${V('part')}"/>`;
+T(346,354,'1',{s:10});T(346,407,'2',{s:10});
+// pin2 to N
+W([[340,395],[320,395],[320,Ny]],'mains');dot(320,Ny,'mains');
+// phototransistor right side, collector pin5 y=345 out at 620, emitter pin4 y=395
+o+=`<line x1="560" y1="356" x2="560" y2="384" stroke="${V('part')}" stroke-width="3"/><line x1="560" y1="362" x2="580" y2="352" stroke="${V('part')}" stroke-width="2"/><line x1="560" y1="378" x2="580" y2="388" stroke="${V('part')}" stroke-width="2"/><polygon points="580,388 571,388 575,381" fill="${V('part')}"/>`;
+W([[580,352],[580,345],[620,345]],'part',1.6);W([[580,388],[580,395],[620,395]],'part',1.6);
+T(612,340,'5',{s:10,a:'end'});T(612,410,'4',{s:10,a:'end'});
+T(552,352,'pin 6',{s:9,a:'end',c:'muted'});T(552,363,'not used',{s:9,a:'end',c:'muted'});
+
+// ---- IRM ----
+const IRMy1=520,IRMy2=660;
+o+=`<rect x="340" y="${IRMy1}" width="280" height="${IRMy2-IRMy1}" rx="6" fill="none" stroke="${V('part')}" stroke-width="2"/>`;
+T(480,IRMy1+55,'Mean Well RS-15-5',{a:'middle',b:1,s:12});T(480,IRMy1+72,'Jaycar MP3295',{a:'middle',s:11,c:'muted'});T(480,IRMy1+89,'240 V AC in · 5 V 3 A out',{a:'middle',s:11});
+const INy=560, ILy=Ay, OGy=640, OPy=600;
+T(348,INy+4,'AC N',{s:10});T(348,ILy+4,'AC L',{s:10});T(612,OGy+4,'−V',{s:10,a:'end'});T(612,OPy+4,'+V',{s:10,a:'end'});
+W([[320,Ny],[320,INy],[340,INy]],'mains');
+FH(111,340,Ay,'mains','F1','1 A slow-blow');
+
+// ---- low-voltage side ----
+const RJ=900, y3v=230, yIO32=345, yG1=395, yIO39=505, yV=OPy, yG2=OGy, y8=665;
+// IO32
+W([[620,yIO32],[RJ,yIO32]],'sig');dot(700,yIO32,'sig');
+// pull-up to 3V3
+RV(700,y3v,yIO32,'lv','R3','10k pull-up');
+W([[700,y3v],[RJ,y3v]],'lv');
+// GND from emitter
+W([[620,yG1],[RJ,yG1]],'lv');dot(800,yG1,'lv');
+// divider: GND(yG1) -> R5 -> IO39 -> R4 -> VBUS
+RV(800,yG1,yIO39,'lv','R5','10k');
+dot(800,yIO39,'sig');W([[800,yIO39],[RJ,yIO39]],'sig');
+RV(800,yIO39,yV,'lv','R4','10k');
+// VBUS
+DH(620,740,yV,'lv','D2','1N5819');W([[740,yV],[RJ,yV]],'lv');dot(800,yV,'lv');
+// supply -V to GND pin 6
+W([[620,yG2],[RJ,yG2]],'lv');
+// pin 8 open
+// ---- RJ45 box 1 ----
+const rj=(x)=>{o+=`<rect x="${x}" y="${y3v-22}" width="22" height="${y8-y3v+44}" rx="4" fill="${V('paper')}" stroke="${V('part')}" stroke-width="2"/>`;};
+T(RJ-6,y3v-30,'soldered to board',{a:'end',s:10,c:'muted'});T(1010,y3v-30,'soldered',{s:10,c:'muted'});
+o+=`<rect x="932" y="${y3v-22}" width="22" height="${y8-y3v+44}" rx="4" fill="${V('paper')}" stroke="${V('part')}" stroke-width="2"/>`;T(943,y3v-30,'coupler',{a:'middle',b:1,s:10});
+const pins=[[y3v,'5','3V3','lv'],[yIO32,'4','IO32','sig'],[yG1,'3','GND','lv'],[yIO39,'7','IO39','sig'],[yG2,'6','GND','lv'],[yV,'1+2','5V','lv'],[y8,'8','IO21','sig']];
+for(const [y,p,n,c] of pins){
+  // patch lead
+  W([[RJ,y],[1000,y]],c,2.6);dot(RJ,y,c);dot(1000,y,c);
+  T(RJ+28,y-6,p,{s:10,b:1});
+  // into the 4G board
+  W([[1000,y],[1060,y]],c);
+}
+T(943,y8+45,'Cat6 lead cut',{a:'middle',s:10,c:'muted'});T(943,y8+58,'in half, &lt; 2 m',{a:'middle',s:10,c:'muted'});
+T(870,y8+4,'not used yet',{s:10,a:'end',c:'muted'});
+// LILYGO block
+o+=`<rect x="1060" y="${y3v-30}" width="96" height="${y8-y3v+60}" rx="6" fill="none" stroke="${V('part')}" stroke-width="2"/>`;
+for(const [y,p,n] of pins)T(1068,y+4,n==='5V'?'VBUS':n,{s:11,b:1});
+T(1108,y8+50,'4G board',{a:'middle',b:1,s:11});T(1108,y8+64,'+ 18650',{a:'middle',s:10,c:'muted'});
+T(1108,140,'carrier with',{a:'middle',s:10,c:'muted'});T(1108,154,'2 header strips',{a:'middle',s:10,c:'muted'});
+document.getElementById('sch').innerHTML=o;
+</script>

@@ -1,0 +1,42 @@
+** Drc report for opto.kicad_pcb **
+** Created on 2026-11-24T19:14:51 **
+** Report includes: Errors, Warnings **
+
+** Found 6 DRC violations **
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(5.0000 mm, 35.2500 mm): Segment on Edge.Cuts
+    @(25.3300 mm, 36.0000 mm): Reference field of U2
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(5.0000 mm, 35.2500 mm): Segment on Edge.Cuts
+    @(19.1300 mm, 33.3500 mm): Segment of U2 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(5.0000 mm, 35.2500 mm): Segment on Edge.Cuts
+    @(24.3300 mm, 36.0000 mm): Arc of U2 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(5.0000 mm, 35.2500 mm): Segment on Edge.Cuts
+    @(5.6700 mm, 36.0000 mm): Reference field of U1
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(5.0000 mm, 35.2500 mm): Segment on Edge.Cuts
+    @(14.4100 mm, 38.6500 mm): Segment of U1 on F.Silkscreen
+[silk_edge_clearance]: Silkscreen clipped by board edge
+    Rule: board setup constraints silk; warning
+    @(5.0000 mm, 35.2500 mm): Segment on Edge.Cuts
+    @(6.6700 mm, 36.0000 mm): Arc of U1 on F.Silkscreen
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

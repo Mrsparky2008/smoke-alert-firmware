@@ -1,0 +1,188 @@
+<title>Opto Stripboard Layout</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: one board drawing on top, then the build list one part per line */
+:root{
+  --bg:#f5f6f3; --fg:#1d211c; --muted:#5d665b; --line:#d6dbd2;
+  --board:#e9e2cf; --copper:#d9a066; --hole:#3b3326; --cut:#d92d20;
+  --part:#2b2f2a; --res:#5b8fd6; --chan:#f5f6f3; --link1:#c62828; --link2:#1f5fbf;
+  --accent:#b8621b;
+  --display:"Archivo",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#151815; --fg:#e7ebe4; --muted:#a3ad9f; --line:#323831;
+  --board:#2a2b25; --copper:#b9864f; --hole:#0e0d0a; --part:#d9ddd6; --chan:#151815;
+  --accent:#e08a3c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#151815; --fg:#e7ebe4; --muted:#a3ad9f; --line:#323831;
+  --board:#2a2b25; --copper:#b9864f; --hole:#0e0d0a; --part:#d9ddd6; --chan:#151815;
+  --accent:#e08a3c; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--display);font-size:15px;line-height:1.5}
+.wrap{max-width:820px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1{font-size:24px;font-weight:800;margin:0;text-wrap:balance}
+h2{font-size:17px;font-weight:800;margin:6px 0 0}
+p{margin:0;color:var(--muted);max-width:65ch}
+.fig{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--board)}
+.fig svg{display:block;min-width:820px;width:100%;height:auto}
+svg text{font-family:var(--mono);fill:var(--fg)}
+.strip{fill:var(--copper);opacity:.55}
+.holeC{fill:var(--hole)}
+.chan{fill:var(--chan)}
+.part{fill:var(--part)}
+.res{fill:var(--res)}
+.lbl{font-size:11px}
+.small{font-size:9.5px;fill:var(--muted)}
+ol{margin:0;padding-left:1.6em;display:flex;flex-direction:column;gap:6px;font-variant-numeric:tabular-nums}
+li{max-width:65ch}
+code,.m{font-family:var(--mono);font-size:13.5px;font-weight:700;color:var(--accent)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tbl{overflow-x:auto}
+.warn{border-left:3px solid var(--cut);padding:8px 12px;color:var(--fg)}
+</style>
+
+<div class="wrap">
+<h1>Opto board on stripboard</h1>
+<p>Seen from the top (the parts side). Copper strips run underneath, left to right, one per letter. Holes are numbered 1–20 from the left.</p>
+
+<div class="fig">
+<svg viewBox="0 0 960 520" role="img" aria-label="Stripboard layout">
+  <!-- hole numbers -->
+  <g class="small" text-anchor="middle">
+    <text x="40" y="22">1</text><text x="160" y="22">5</text><text x="220" y="22">7</text><text x="280" y="22">9</text>
+    <text x="340" y="22">11</text><text x="370" y="22">12</text><text x="460" y="22">15</text><text x="490" y="22">16</text>
+    <text x="550" y="22">18</text><text x="610" y="22">20</text><text x="640" y="22">21</text><text x="670" y="22">22</text><text x="700" y="22">23</text><text x="790" y="22">26</text><text x="820" y="22">27</text><text x="880" y="22">29</text><text x="910" y="22">30</text>
+  </g>
+  <!-- strips A–J -->
+  <g id="strips"></g>
+  <!-- isolation channel -->
+  <rect class="chan" x="383" y="28" width="64" height="450"/>
+  <text class="small" x="415" y="495" text-anchor="middle">scrape ALL copper</text>
+  <text class="small" x="415" y="507" text-anchor="middle">holes 13–14</text>
+  <text class="small" x="200" y="495" text-anchor="middle">ALARM SIDE (I / N)</text>
+  <text class="small" x="660" y="495" text-anchor="middle">LILYGO SIDE (low voltage)</text>
+  <g id="holes"></g>
+
+  <!-- track cut E16 -->
+  <g stroke="var(--cut)" stroke-width="3"><line x1="482" y1="152" x2="498" y2="168"/><line x1="498" y1="152" x2="482" y2="168"/></g>
+  <text class="lbl" x="490" y="146" text-anchor="middle" style="fill:var(--cut)">cut</text>
+
+  <!-- terminal block H2/J2 -->
+  <rect x="48" y="236" width="44" height="88" rx="3" style="fill:#2f7d4f"/>
+  <circle cx="70" cy="250" r="7" style="fill:#c9d1c4"/><circle cx="70" cy="310" r="7" style="fill:#c9d1c4"/>
+  <text class="lbl" x="18" y="254" font-weight="700">I</text><text class="lbl" x="16" y="314" font-weight="700">N</text>
+
+  <!-- links -->
+  <line x1="100" y1="250" x2="100" y2="70" stroke="var(--link1)" stroke-width="4" stroke-linecap="round"/>
+  <line x1="130" y1="310" x2="130" y2="190" stroke="var(--link2)" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Q1 hole 5 B-D, flat face left -->
+  <path class="part" d="M152 60 L166 60 A22 40 0 0 1 166 140 L152 140 Z"/>
+  <text class="lbl" x="196" y="52" text-anchor="middle">Q1</text>
+  <!-- Q2 hole 9 C-E -->
+  <path class="part" d="M272 90 L286 90 A22 40 0 0 1 286 170 L272 170 Z"/>
+  <text class="lbl" x="316" y="84" text-anchor="middle">Q2</text>
+
+  <!-- R1 B7-C7, R2 D7-E7 -->
+  <rect class="res" x="214" y="66" width="12" height="38" rx="5"/>
+  <text class="lbl" x="232" y="64">R1 10k</text>
+  <rect class="res" x="214" y="126" width="12" height="38" rx="5"/>
+  <text class="lbl" x="196" y="182" text-anchor="end">R2 220Ω</text>
+
+  <!-- D1 E11 (band) - F11 -->
+  <rect class="part" x="334" y="156" width="12" height="38" rx="3"/>
+  <rect x="334" y="156" width="12" height="7" style="fill:#c9d1c4"/>
+  <text class="lbl" x="326" y="210" text-anchor="end">D1</text>
+
+  <!-- 4N25 pins hole12 & hole15, strips E-G -->
+  <rect class="part" x="376" y="146" width="78" height="88" rx="4"/>
+  <circle cx="388" cy="158" r="4" style="fill:#c9d1c4"/>
+  <text x="415" y="196" text-anchor="middle" style="fill:#c9d1c4;font-size:11px">4N25</text>
+
+  <!-- pull-up E18-F18 -->
+  <rect class="res" x="544" y="156" width="12" height="38" rx="5"/>
+  <!-- divider G18-H18, H19-I19, I18-J18 -->
+  <rect class="res" x="544" y="216" width="12" height="38" rx="5"/>
+  <rect class="res" x="574" y="246" width="12" height="38" rx="5"/>
+  <rect class="res" x="544" y="276" width="12" height="38" rx="5"/>
+  <text class="small" x="530" y="192" text-anchor="end">10k</text>
+  <text class="small" x="530" y="300" text-anchor="end">3 × 10k</text>
+
+  <!-- IDC header K-O, holes 26/27 -->
+  <line x1="805" y1="329" x2="805" y2="471" stroke="var(--cut)" stroke-width="2"/>
+  <rect x="751" y="316" width="108" height="168" rx="3" fill="none" stroke="var(--part)" stroke-width="2"/>
+  <rect x="857" y="390" width="6" height="20" class="part"/>
+  <g class="part"><rect x="786" y="336" width="8" height="8"/><rect x="816" y="336" width="8" height="8"/><rect x="786" y="366" width="8" height="8"/><rect x="816" y="366" width="8" height="8"/><rect x="786" y="396" width="8" height="8"/><rect x="816" y="396" width="8" height="8"/><rect x="786" y="426" width="8" height="8"/><rect x="816" y="426" width="8" height="8"/><rect x="786" y="456" width="8" height="8"/><rect x="816" y="456" width="8" height="8"/></g>
+  <text class="lbl" x="776" y="344" text-anchor="end" style="fill:var(--cut)">▲1</text>
+  <text class="lbl" x="805" y="308" text-anchor="middle" font-weight="700">IDC PP1134</text>
+  <text class="lbl" x="930" y="404">→</text>
+  <!-- vertical wires -->
+  <line x1="640" y1="160" x2="640" y2="340" stroke="#c62828" stroke-width="4" stroke-linecap="round"/><circle cx="640" cy="160" r="5" fill="#c62828"/><circle cx="640" cy="340" r="5" fill="#c62828"/>
+  <line x1="670" y1="190" x2="670" y2="370" stroke="#2e7d32" stroke-width="4" stroke-linecap="round"/><circle cx="670" cy="190" r="5" fill="#2e7d32"/><circle cx="670" cy="370" r="5" fill="#2e7d32"/>
+  <line x1="700" y1="280" x2="700" y2="400" stroke="#7b1fa2" stroke-width="4" stroke-linecap="round"/><circle cx="700" cy="280" r="5" fill="#7b1fa2"/><circle cx="700" cy="400" r="5" fill="#7b1fa2"/>
+  <line x1="910" y1="220" x2="910" y2="340" stroke="#1f5fbf" stroke-width="4" stroke-linecap="round"/><circle cx="910" cy="220" r="5" fill="#1f5fbf"/><circle cx="910" cy="340" r="5" fill="#1f5fbf"/>
+  <line x1="880" y1="310" x2="880" y2="400" stroke="#e67e00" stroke-width="4" stroke-linecap="round"/><circle cx="880" cy="310" r="5" fill="#e67e00"/><circle cx="880" cy="400" r="5" fill="#e67e00"/>
+  <!-- track cuts for header strips: none needed -->
+</svg>
+</div>
+
+<h2>Build it, one part at a time</h2>
+<ol>
+  <li>Cut a piece of stripboard <span class="m">30 holes × 15 strips</span> (76.2 × 38.1 mm). Label the strips A–O top to bottom.</li>
+  <li>Copper side: scrape <b>all</b> copper off across holes <span class="m">13–14</span>, on every strip, top to bottom.</li>
+  <li>Copper side: cut strip <span class="m">E</span> at hole <span class="m">16</span>.</li>
+  <li>Screw terminal (2-way, 5mm): pins in <span class="m">H2</span> (I) and <span class="m">J2</span> (N).</li>
+  <li>Red wire link: <span class="m">H3</span> to <span class="m">B3</span>.</li>
+  <li>Blue wire link: <span class="m">J4</span> to <span class="m">F4</span>.</li>
+  <li>Q1 (ZT2154): <span class="m">B5, C5, D5</span>, flat face pointing left.</li>
+  <li>Q2 (ZT2154): <span class="m">C9, D9, E9</span>, flat face pointing left.</li>
+  <li>R1 (RR0596 10k), standing up: <span class="m">B7</span> to <span class="m">C7</span>.</li>
+  <li>R2 (RR0556 220Ω), standing up: <span class="m">D7</span> to <span class="m">E7</span>.</li>
+  <li>D1 (ZR1004), standing up: band in <span class="m">E11</span>, other leg <span class="m">F11</span>.</li>
+  <li>4N25 (ZD1928): dot top-left. Left pins <span class="m">E12, F12, G12</span>; right pins <span class="m">E15, F15, G15</span>.</li>
+  <li>Pull-up (RR0596 10k), standing up: <span class="m">E18</span> to <span class="m">F18</span>.</li>
+  <li>Power-loss 10k, standing up: <span class="m">G18</span> to <span class="m">H18</span>.</li>
+  <li>Power-loss 10k, standing up: <span class="m">H19</span> to <span class="m">I19</span>.</li>
+  <li>Power-loss 10k, standing up: <span class="m">I18</span> to <span class="m">J18</span>.</li>
+  <li>Copper side: score the copper between holes <span class="m">26</span> and <span class="m">27</span> on strips <span class="m">K–O</span>, so the header's two rows aren't joined.</li>
+  <li>IDC header (PP1134): odd pins in hole <span class="m">26</span>, even pins in hole <span class="m">27</span>, strips <span class="m">K–O</span>. <b>Pin 1 (▲) at K26.</b> Key notch facing right.</li>
+  <li><span style="color:#c62828">■</span> 3V3, straight down: <span class="m">E21 → K21</span></li>
+  <li><span style="color:#2e7d32">■</span> IO32, straight down: <span class="m">F22 → L22</span></li>
+  <li><span style="color:#7b1fa2">■</span> IO39, straight down: <span class="m">I23 → M23</span></li>
+  <li><span style="color:#e67e00">■</span> VBUS, straight down: <span class="m">J29 → M29</span></li>
+  <li><span style="color:#1f5fbf">■</span> GND, straight down: <span class="m">G30 → K30</span></li>
+  <li>Header pins 4, 7, 8, 9 and 10 stay empty on this board. The LILYGO board joins all the GND pins, so one GND here is enough; IO21 is for the remote-test board later.</li>
+</ol>
+
+<h2>What each strip carries</h2>
+<div class="tbl"><table>
+<tr><th>Strip</th><th>Alarm side (holes 1–12)</th><th>LILYGO side (15–30)</th></tr>
+<tr><td class="m">B</td><td>I, Q1 collector, R1</td><td>–</td></tr>
+<tr><td class="m">C</td><td>Q1 base, R1, Q2 collector</td><td>–</td></tr>
+<tr><td class="m">D</td><td>Q1 emitter, R2, Q2 base</td><td>–</td></tr>
+<tr><td class="m">E</td><td>R2, Q2 emitter, diode band, 4N25 pin 1</td><td>pin 6 alone | cut | 3V3, pull-up</td></tr>
+<tr><td class="m">F</td><td>N, diode, 4N25 pin 2</td><td>pin 5, pull-up, IO32</td></tr>
+<tr><td class="m">G</td><td>4N25 pin 3 (unused)</td><td>pin 4, GND, power-loss</td></tr>
+<tr><td class="m">H</td><td>terminal I → link to B</td><td>power-loss middle</td></tr>
+<tr><td class="m">I</td><td>–</td><td>IO39</td></tr>
+<tr><td class="m">J</td><td>terminal N → link to F</td><td>VBUS</td></tr>
+<tr><td class="m">K</td><td>– (empty)</td><td>header pin 1 = 3V3 | pin 2 = GND</td></tr>
+<tr><td class="m">L</td><td>– (empty)</td><td>header pin 3 = IO32 | pin 4</td></tr>
+<tr><td class="m">M</td><td>– (empty)</td><td>header pin 5 = IO39 | pin 6 = VBUS</td></tr>
+<tr><td class="m">N</td><td>– (empty)</td><td>header pin 7 | pin 8</td></tr>
+<tr><td class="m">O</td><td>– (empty)</td><td>header pin 9 | pin 10</td></tr>
+</table></div>
+
+<p class="warn">The copper side is a mirror image of this drawing. To find a hole for a cut, push a pin through from the top, then cut beside it underneath. The scraped channel is the only thing between the 240V-to-earth side and the LILYGO. Check it with a magnifier: no copper threads or solder across it.</p>
+</div>
+
+<script>
+const S="ABCDEFGHIJKLMNO",gS=document.getElementById('strips'),gH=document.getElementById('holes'),NS='http://www.w3.org/2000/svg';
+for(let s=0;s<15;s++){const y=40+s*30;
+  const r=document.createElementNS(NS,'rect');r.setAttribute('class','strip');r.setAttribute('x',28);r.setAttribute('y',y-7);r.setAttribute('width',894);r.setAttribute('height',14);gS.appendChild(r);
+  const t=document.createElementNS(NS,'text');t.setAttribute('class','small');t.setAttribute('x',4);t.setAttribute('y',y+4);t.textContent=S[s];gS.appendChild(t);
+  for(let h=1;h<=30;h++){if(h===13||h===14)continue;const c=document.createElementNS(NS,'circle');c.setAttribute('class','holeC');c.setAttribute('cx',40+(h-1)*30);c.setAttribute('cy',y);c.setAttribute('r',2.6);gH.appendChild(c);}
+}
+</script>

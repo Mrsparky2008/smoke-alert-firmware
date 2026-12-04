@@ -1,0 +1,108 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Opto Input Limiter</title>
+<style>
+:root{--bg:#ffffff;--fg:#222222;--line:#eeeeee;--muted:#666666}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#16181d;--fg:#e8e8e8;--line:#333;--muted:#a0a0a0}}
+:root[data-theme="dark"]{--bg:#16181d;--fg:#e8e8e8;--line:#333;--muted:#a0a0a0}
+body{margin:0;padding:16px;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--fg);font-size:15px}
+svg{background:#fff}
+td{border-bottom:1px solid var(--line)!important}
+p{color:var(--muted)!important}
+h1{font-size:19px;margin:0 0 10px}
+.ctl{display:flex;flex-direction:column;gap:10px;margin:0 0 10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=range]{width:100%;height:32px}
+.big{font-size:26px;font-weight:700}
+select{font-size:15px;padding:4px}
+.pill{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:700}
+svg{width:100%;height:auto;border:1px solid #eee;border-radius:8px}
+svg text{font-family:system-ui,-apple-system,sans-serif}
+table{border-collapse:collapse;margin-top:10px;width:100%}
+td{border-bottom:1px solid #eee;padding:6px 4px}
+td:last-child{text-align:right;font-weight:700;color:#7c3aed}
+</style></head><body>
+<h1>Opto input: how the current limiter works</h1>
+<div class="ctl">
+<div class="row"><span>Alarm voltage on I–N:</span><span class="big" id="vv">3.2V</span><span id="st" class="pill"></span></div>
+<input id="v" type="range" min="0" max="15" step="0.1" value="3.2">
+<div class="row">
+<label>R2 <select id="r2"><option value="220">220Ω</option><option value="180">180Ω</option></select></label>
+<label>Opto <select id="op"><option value="4n25">4N25</option><option value="pc817">PC817</option><option value="aqy">AQY212EH</option></select></label>
+</div>
+</div>
+<svg viewBox="0 0 800 470">
+<g stroke="#222" stroke-width="2" fill="none">
+<line x1="40" y1="50" x2="420" y2="50"/>
+<line x1="180" y1="50" x2="180" y2="80"/><rect x="171" y="80" width="18" height="50" fill="#e9d5a1"/><line x1="180" y1="130" x2="180" y2="150"/>
+<line x1="180" y1="150" x2="400" y2="150"/>
+<circle cx="410" cy="150" r="24"/><line x1="400" y1="135" x2="400" y2="165" stroke-width="4"/>
+<polyline points="400,142 420,126 420,50"/><polyline points="400,158 420,174 420,230"/>
+<rect x="411" y="255" width="18" height="50" fill="#e9d5a1"/><line x1="420" y1="230" x2="420" y2="255"/><line x1="420" y1="305" x2="420" y2="330"/>
+<circle cx="250" cy="280" r="24"/><line x1="260" y1="265" x2="260" y2="295" stroke-width="4"/>
+<polyline points="260,280 330,280 330,230 420,230"/>
+<polyline points="260,272 240,256 240,150"/>
+<polyline points="260,288 240,304 240,330 420,330"/>
+<line x1="420" y1="330" x2="420" y2="355"/><polygon points="405,355 435,355 420,380" fill="#fde68a"/><line x1="405" y1="380" x2="435" y2="380"/><line x1="420" y1="380" x2="420" y2="440"/>
+<polyline points="420,330 495,330 495,368"/><line x1="480" y1="368" x2="510" y2="368"/><polygon points="480,392 510,392 495,368" fill="#cbd5e1"/><polyline points="495,392 495,440 420,440"/>
+<line x1="40" y1="440" x2="520" y2="440"/>
+<line x1="560" y1="30" x2="560" y2="460" stroke-dasharray="6 6" stroke="#059669"/>
+<circle cx="650" cy="340" r="24"/><line x1="640" y1="325" x2="640" y2="355" stroke-width="4"/>
+<polyline points="640,332 660,316 660,250"/><polyline points="640,348 660,364 660,440"/>
+<line x1="660" y1="150" x2="660" y2="175"/><rect x="651" y="175" width="18" height="50" fill="#e9d5a1"/><line x1="660" y1="225" x2="660" y2="250"/>
+<line x1="660" y1="250" x2="740" y2="250"/><line x1="620" y1="150" x2="700" y2="150"/><line x1="620" y1="440" x2="700" y2="440"/>
+</g>
+<g id="light" stroke="#f59e0b" stroke-width="3"><line x1="445" y1="350" x2="615" y2="330"/><line x1="445" y1="370" x2="615" y2="350"/></g>
+<g fill="#222"><circle cx="180" cy="150" r="4"/><circle cx="240" cy="150" r="4"/><circle cx="420" cy="230" r="4"/><circle cx="420" cy="330" r="4"/><circle cx="660" cy="250" r="4"/></g>
+<g font-size="14">
+<text x="30" y="40" font-weight="700" fill="#dc2626">I (+)</text>
+<text x="30" y="462" font-weight="700" fill="#2563eb">N (−)</text>
+<text x="195" y="100" font-weight="700">R1 10k</text>
+<text x="440" y="145" font-weight="700">Q1 the tap</text>
+<text x="175" y="215" font-weight="700">Q2 the sensor</text>
+<text x="440" y="275" font-weight="700" id="tR2n">R2 220Ω</text>
+<text x="300" y="370" font-weight="700">LED</text>
+<text x="515" y="412" font-size="12">1N4004 guard</text>
+<text x="566" y="45" font-size="12" fill="#059669">only light crosses</text>
+<text x="625" y="140" font-weight="700">3.3V</text><text x="676" y="205" font-weight="700">10k</text>
+<text x="745" y="245" font-weight="700">GPIO32</text>
+<text x="625" y="462" font-weight="700">GND</text>
+</g>
+</svg>
+<table>
+<tr><td>Current drawn from the alarm</td><td id="tIn"></td></tr>
+<tr><td>R1 current (feeds Q1's base)</td><td id="tR1"></td></tr>
+<tr><td>Q1, the tap (voltage across it, heat)</td><td id="tQ1"></td></tr>
+<tr><td>Voltage across R2</td><td id="tR2v"></td></tr>
+<tr><td>Q2, the sensor</td><td id="tQ2"></td></tr>
+<tr><td>LED current</td><td id="tL"></td></tr>
+<tr><td>GPIO32</td><td id="tG"></td></tr>
+</table>
+<p style="color:#666;font-size:13px">Q2 turns on when R2 reaches about 0.6V and steals Q1's base current. That holds the LED current near 0.6V ÷ R2 at any voltage from about 2.5V to 30V. Modelled with LED 1.15V, transistor junctions 0.6–0.65V, gain 200, 4N25 CTR 20%, PC817 CTR 80%.</p>
+<script>
+const $=id=>document.getElementById(id);
+function upd(){
+ const V=+$('v').value,R2=+$('r2').value,op=$('op').value,R1=10000,VLED=1.15,VBE1=0.65,VBE2=0.6,beta=200;
+ let H=V-VLED-VBE1,iR2=0,iQ2=0,iR1=0,lim=false;
+ if(H>0){if(H>=VBE2){lim=true;iR2=VBE2/R2}else iR2=H/R2}
+ const ib=iR2/beta;
+ if(lim){iR1=Math.max(ib,(V-VLED-VBE2-VBE1)/R1);iQ2=Math.max(0,iR1-ib)}else iR1=ib;
+ const iL=iR2+iQ2,vR2=iR2*R2,vce=Math.max(0,V-VLED-vR2),p=vce*iR2*1000;
+ $('vv').textContent=V.toFixed(1)+'V';$('tR2n').textContent='R2 '+R2+'Ω';
+ $('tIn').textContent=(iL*1000).toFixed(2)+' mA';
+ $('tR1').textContent=(iR1*1000).toFixed(3)+' mA';
+ $('tQ1').textContent=vce.toFixed(2)+'V, '+p.toFixed(1)+' mW';
+ $('tR2v').textContent=vR2.toFixed(2)+'V';
+ $('tQ2').textContent=lim?'ON, stealing '+(iQ2*1000).toFixed(2)+' mA':'OFF';
+ $('tL').textContent=(iL*1000).toFixed(2)+' mA';
+ let on,gv;const st=$('st');
+ if(op==='aqy'){const m=iL*1000;on=m>=3?true:(m>=0.9?null:false);}
+ else{const ctr=op==='4n25'?0.2:0.8;gv=Math.max(0.15,3.3-iL*ctr*10000);on=gv<0.8;}
+ if(on===null){$('tG').textContent='closes on most chips';st.textContent='LIKELY ALARM';st.style.background='#fef3c7';st.style.color='#92400e'}
+ else{$('tG').textContent=(op==='aqy'?(on?'0V':'3.3V'):gv.toFixed(2)+'V')+(on?' LOW = ALARM':' HIGH = quiet');
+  st.textContent=on?'ALARM':'quiet';st.style.background=on?'#fee2e2':'#e5e7eb';st.style.color=on?'#b91c1c':'#374151'}
+ $('light').style.opacity=Math.min(1,iL*1000/2.7);
+}
+['v','r2','op'].forEach(i=>$(i).addEventListener('input',upd));upd();
+</script>
+</body></html>

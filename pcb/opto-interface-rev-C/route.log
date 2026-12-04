@@ -1,0 +1,32 @@
+2026-11-24 15:16:17.966 INFO   Freerouting v2.5.0 (build-date: 2026-10-05)
+2026-11-24 15:16:18.225 INFO   Hardware: 16 CPU cores, 586 CPU score, 7964 MB RAM
+2026-11-24 15:16:18.227 WARN   GUI is disabled and you don't have a console available, so the only feedback from Freerouting is in the log.
+2026-11-24 15:16:19.534 INFO   [35213E\CB620B] Loading board file 'opto-interface.dsn'...
+2026-11-24 15:16:19.582 INFO   [35213E\CB620B] Job '35213E\CB620B' started at 2026-11-24T04:16:19.582634700Z.
+2026-11-24 15:16:19.637 INFO   [35213E\CB620B] Pipeline thread limits: autorouter pass is single-threaded, optimizer.max_threads=15.
+2026-11-24 15:16:19.661 INFO   [35213E\CB620B] Fanout stage started on board '681fe9d606311cdfb12db8755742adfb' with 8 of 9 SMD pins needing fanout (0 already connected, 1 netless).
+2026-11-24 15:16:19.853 INFO   [35213E\CB620B] Fanout pass #1 on board '8444735ba9c6cfbbf62a386f13dea9c5' completed in 0.18 seconds with 8 SMD pins fanouted, 0 not routed, 0 insert errors, +3 extra vias (0 SMD pins still to check in pass, ripup costs=100).
+2026-11-24 15:16:19.881 INFO   [35213E\CB620B] Fanout pass #2 on board '8444735ba9c6cfbbf62a386f13dea9c5' completed in 0.01 seconds with 0 SMD pins fanouted, 0 not routed, 0 insert errors, +0 extra vias (0 SMD pins still to check in pass, ripup costs=200).
+2026-11-24 15:16:19.882 INFO   [35213E\CB620B] Fanout stage completed: started with 8 total SMD pins, completed in 0.22 seconds, escaped pins: 8/8 (100.0%), using 0.19 total CPU seconds, 0.10 GB total allocated, and 165.1 MB peak heap usage.
+2026-11-24 15:16:19.894 INFO   [35213E\CB620B] Auto-routing stage started on board '8444735ba9c6cfbbf62a386f13dea9c5' with baseline score 88.89 for 52 unrouted items.
+2026-11-24 15:16:20.465 INFO   [35213E\CB620B] Auto-routing pass #1 on board '8444735ba9c6cfbbf62a386f13dea9c5' was completed in 0.55 seconds with score 1000.00 (0 unrouted and 0 violations).
+2026-11-24 15:16:20.487 INFO   [35213E\CB620B] Auto-routing pass #2 on board 'd910eaba06e75d240e43687a867ebf7b' was completed in 0.01 seconds with score 1000.00 (0 unrouted and 0 violations).
+2026-11-24 15:16:20.509 INFO   [35213E\CB620B] Auto-routing stage completed: started with 57 unrouted nets, completed in 0.87 seconds, final score: 1000.00 (0 unrouted and 0 violations), using 0.00 total CPU seconds, 0.00 GB total allocated, and 0.0 MB peak heap usage.
+2026-11-24 15:16:20.555 INFO   [35213E\CB620B] Optimization stage started on board 'd910eaba06e75d240e43687a867ebf7b'. Baseline router score: 1000.00, optimizer score: 853.66, incomplete connections: 0, clearance violations: 0.
+2026-11-24 15:16:20.759 INFO   [35213E\CB620B] Stopping optimization pass #1 early after 12 consecutive items could not be improved.
+2026-11-24 15:16:20.774 INFO   [35213E\CB620B] Optimizer pass #1 on board 'd910eaba06e75d240e43687a867ebf7b' was completed in 0.18 seconds with the score of 853.66 (0 unrouted and 0 violations).
+2026-11-24 15:16:20.781 INFO   [35213E\CB620B] Optimizer pass #1 candidate rejected: OPTIMIZER_SCORE_NOT_IMPROVED. Restoring incumbent (optimizer score 853.66, incomplete connections: 0, clearance violations: 0).
+2026-11-24 15:16:20.822 INFO   [35213E\CB620B] Optimizer pass #1: optimizer score 853.66 -> 853.66 (UNCHANGED, 0.0000%), router score: 1000.00, incomplete connections: 0, clearance violations: 0.
+2026-11-24 15:16:20.822 INFO   [35213E\CB620B] Stopping optimizer because the improvement in this pass (0.0000%) is below the threshold (2.50%).
+2026-11-24 15:16:20.834 INFO   [35213E\CB620B] Optimization stage completed:. Baseline router score: 1000.00, baseline optimizer score: 853.66, final router score: 1000.00, final optimizer score: 853.66, completed in 0.28 seconds, using 0.44 total CPU seconds, 0.27 GB total allocated, and 187.0 MB peak heap usage.
+2026-11-24 15:16:20.840 INFO   [35213E\CB620B] Job '35213E\CB620B' finished with state: COMPLETED (elapsed: 1.26 seconds, finished at UTC: 2026-11-24T04:16:20.839233700Z).
+2026-11-24 15:16:20.874 INFO   Saving output file 'C:\Users\ssuka\Documents\smoke-alert-firmware\pcb\opto-interface-rev-C\opto-interface.ses' (SES)...
+2026-11-24 15:16:20.876 INFO   Successfully saved output file 'C:\Users\ssuka\Documents\smoke-alert-firmware\pcb\opto-interface-rev-C\opto-interface.ses' (16091 bytes).
+
+????????????????????????????????????????????????????????????????????
+?           Thank you for using Freerouting!                       ?
+?                                                                  ?
+?  If you would like to support the project, please visit          ?
+?  https://www.freerouting.app/donate.html                         ?
+?  Every contribution helps keep this project open and active!     ?
+????????????????????????????????????????????????????????????????????
